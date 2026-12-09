@@ -1,0 +1,13 @@
+{
+  "chainId": 688689,
+  "sponsor": "0xf67db2fbe5341ac0e1df4991f8050dd3eba587fa",
+  "guestBook": "0xff622c28607f1855a5e3cf3ccbec49c62d8140e2",
+  "owner": "0x1A2D82f008f54D9dC1Acf4508f48b2f9D96922c6",
+  "issuer": "0xAc16C2e35326e4af92B4eA94820be1B159078f22",
+  "txs": {
+    "guestBook": "0x4b24161c6c757712fa54c5f46fda62e7af1083722550abc45899ead6107a5466",
+    "sponsor": "0xf61eb966978b5808dcffaf7cf3400ba325f10b33258f6442577423a7b8351d5c",
+    "allowSign": "0xbe66370cc349ca4bc75ef416d2b4e6edecb03e94281d1cc57786d16c28398619"
+  },
+  "deployedAtBlock": "34261015"
+}

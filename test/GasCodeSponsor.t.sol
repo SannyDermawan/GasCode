@@ -9,6 +9,7 @@ import {ISponsorRegistry} from "../src/interfaces/ISponsorRegistry.sol";
 import {MockSponsorRegistry} from "./mocks/MockSponsorRegistry.sol";
 
 contract GasCodeSponsorTest is Base {
+    uint256 internal constant _CODES_SLOT = 5; // storage slot of `_codes` (forge inspect GasCodeSponsor storageLayout)
     // ------------------------------------------------------------------ happy path and binding
 
     function test_AcceptsValidVoucherAndBindsCode() public {
@@ -27,7 +28,6 @@ contract GasCodeSponsorTest is Base {
         assertEq(c.spent, 100_000 gwei, "reserved gasLimit * maxFeePerGas");
         assertEq(c.budget, BUDGET);
         assertEq(c.maxTx, MAX_TX);
-        assertEq(sponsor.totalReserved(), 100_000 gwei);
         assertEq(book.signatures(userA), 1, "msg.sender in the app is the user, not the sponsor");
     }
 
@@ -74,7 +74,7 @@ contract GasCodeSponsorTest is Base {
 
     function test_A1_ForeignIssuerRejected() public {
         bytes memory pd = _payerData(
-            OTHER_ISSUER_PK, userA, CODE_A, BUDGET, MAX_TX, uint64(block.timestamp + 1 days), address(book), SIGN
+            OTHER_ISSUER_PK, userA, CODE_A, BUDGET, MAX_TX, EPOCH, address(book), SIGN
         );
         _expectReject(_signCtx(userA, pd), GasCodeSponsor.Reason.VoucherInvalid);
     }
@@ -207,11 +207,43 @@ contract GasCodeSponsorTest is Base {
     // ------------------------------------------------------------------ V2: expiry and revocation
 
     function test_V2_VoucherExpired() public {
-        bytes memory pd =
-            _payerData(ISSUER_PK, userA, CODE_A, BUDGET, MAX_TX, uint64(block.timestamp + 60), address(book), SIGN);
+        bytes memory pd = _voucher(userA, CODE_A); // epoch 1
         assertTrue(_willPay(_signCtx(userA, pd)));
-        vm.warp(block.timestamp + 61);
+        vm.expectEmit(false, false, false, true, address(sponsor));
+        emit GasCodeSponsor.MinEpochSet(2);
+        vm.prank(owner);
+        sponsor.setMinEpoch(2);
         _expectReject(_signCtx(userA, pd), GasCodeSponsor.Reason.VoucherExpired);
+        // A voucher for the current epoch still works for the same bound wallet.
+        bytes memory fresh = _payerData(ISSUER_PK, userA, CODE_A, BUDGET, MAX_TX, 2, address(book), SIGN);
+        assertTrue(_willPay(_signCtx(userA, fresh)));
+    }
+
+    // ------------------------------------------------------------------ Atlantic: determinism, write set
+
+    /// The decision does not depend on block time or height (Atlantic nodes must agree on it).
+    function test_DecisionIgnoresBlockTimeAndHeight() public {
+        PaymentContext memory ctx = _signCtx(userA, _voucher(userA, CODE_A));
+        (GasCodeSponsor.Reason r1,, uint256 c1) = sponsor.preflight(ctx);
+        vm.warp(block.timestamp + 3650 days);
+        vm.roll(block.number + 10_000_000);
+        (GasCodeSponsor.Reason r2,, uint256 c2) = sponsor.preflight(ctx);
+        assertEq(uint8(r1), uint8(r2));
+        assertEq(c1, c2);
+    }
+
+    /// willPay writes only the two slots of the code's own record: no global slot, so sponsored
+    /// transactions of different users never conflict in Atlantic's parallel scheduler.
+    function test_WillPayWritesOnlyTheCodeRecord() public {
+        PaymentContext memory ctx = _signCtx(userA, _voucher(userA, CODE_A));
+        vm.record();
+        assertTrue(_willPay(ctx));
+        (, bytes32[] memory writes) = vm.accesses(address(sponsor));
+        bytes32 base = keccak256(abi.encode(CODE_A, uint256(_CODES_SLOT)));
+        assertGt(writes.length, 0);
+        for (uint256 i = 0; i < writes.length; i++) {
+            assertTrue(writes[i] == base || writes[i] == bytes32(uint256(base) + 1), "write outside the code record");
+        }
     }
 
     function test_V2_CodeRevoked() public {
@@ -230,7 +262,7 @@ contract GasCodeSponsorTest is Base {
         sponsor.setIssuer(vm.addr(OTHER_ISSUER_PK));
         _expectReject(_signCtx(userA, oldPd), GasCodeSponsor.Reason.VoucherInvalid);
         bytes memory newPd = _payerData(
-            OTHER_ISSUER_PK, userA, CODE_A, BUDGET, MAX_TX, uint64(block.timestamp + 1 days), address(book), SIGN
+            OTHER_ISSUER_PK, userA, CODE_A, BUDGET, MAX_TX, EPOCH, address(book), SIGN
         );
         assertTrue(_willPay(_signCtx(userA, newPd)), "the new issuer can re-issue for the same bound wallet");
     }
@@ -245,7 +277,7 @@ contract GasCodeSponsorTest is Base {
 
     function test_V3_TxLimitReached() public {
         bytes memory pd =
-            _payerData(ISSUER_PK, userA, CODE_A, BUDGET, 2, uint64(block.timestamp + 1 days), address(book), SIGN);
+            _payerData(ISSUER_PK, userA, CODE_A, BUDGET, 2, EPOCH, address(book), SIGN);
         assertTrue(_willPay(_signCtx(userA, pd)));
         assertTrue(_willPay(_signCtx(userA, pd)));
         _expectReject(_signCtx(userA, pd), GasCodeSponsor.Reason.TxLimitReached);
@@ -254,7 +286,7 @@ contract GasCodeSponsorTest is Base {
     function test_V3_BudgetExhaustedMidSession() public {
         // Budget fits exactly 3 requests of 100,000 gas at 1 gwei.
         bytes memory pd =
-            _payerData(ISSUER_PK, userA, CODE_A, 300_000 gwei, 10, uint64(block.timestamp + 1 days), address(book), SIGN);
+            _payerData(ISSUER_PK, userA, CODE_A, 300_000 gwei, 10, EPOCH, address(book), SIGN);
         for (uint256 i = 0; i < 3; i++) {
             assertTrue(_willPay(_signCtx(userA, pd)));
         }
@@ -268,30 +300,18 @@ contract GasCodeSponsorTest is Base {
         assertTrue(_willPay(_signCtx(userA, _voucher(userA, CODE_A))));
         // A later voucher for the same code with a bigger budget and tx count does not raise the limits.
         bytes memory bigger =
-            _payerData(ISSUER_PK, userA, CODE_A, 1 ether, 1000, uint64(block.timestamp + 1 days), address(book), SIGN);
+            _payerData(ISSUER_PK, userA, CODE_A, 1 ether, 1000, EPOCH, address(book), SIGN);
         assertTrue(_willPay(_signCtx(userA, bigger)));
         GasCodeSponsor.Code memory c = sponsor.codeOf(CODE_A);
         assertEq(c.budget, BUDGET);
         assertEq(c.maxTx, MAX_TX);
     }
 
-    function test_CampaignBudgetIsHardCeiling() public {
+    function test_RefusedRequestBindsNothing() public {
         vm.prank(owner);
-        sponsor.setCampaignBudget(150_000 gwei);
-        assertTrue(_willPay(_signCtx(userA, _voucher(userA, CODE_A))));
-        _expectReject(_signCtx(userB, _voucher(userB, CODE_B)), GasCodeSponsor.Reason.CampaignBudgetExhausted);
+        sponsor.setCaps(50_000, FEE_CAP);
+        _expectReject(_signCtx(userB, _voucher(userB, CODE_B)), GasCodeSponsor.Reason.GasLimitTooHigh);
         assertEq(sponsor.codeOf(CODE_B).boundTo, address(0), "refused request binds nothing");
-    }
-
-    function test_Cooldown() public {
-        vm.prank(owner);
-        sponsor.setCaps(GAS_CAP, FEE_CAP, 60);
-        assertTrue(_willPay(_signCtx(userA, _voucher(userA, CODE_A))));
-        _expectReject(_signCtx(userA, _voucher(userA, CODE_A)), GasCodeSponsor.Reason.Cooldown);
-        vm.warp(block.timestamp + 60);
-        assertTrue(_willPay(_signCtx(userA, _voucher(userA, CODE_A))));
-        // The cooldown is per code: B is not affected by A.
-        assertTrue(_willPay(_signCtx(userB, _voucher(userB, CODE_B))));
     }
 
     // ------------------------------------------------------------------ B1: application revert
@@ -312,14 +332,12 @@ contract GasCodeSponsorTest is Base {
     function test_RejectionsDoNotTouchOtherCodes() public {
         assertTrue(_willPay(_signCtx(userB, _voucher(userB, CODE_B))));
         GasCodeSponsor.Code memory before = sponsor.codeOf(CODE_B);
-        uint256 totalBefore = sponsor.totalReserved();
         _expectReject(_signCtx(userC, _voucher(userA, CODE_A)), GasCodeSponsor.Reason.VoucherInvalid);
         _expectReject(_signCtx(userC, _voucher(userB, CODE_B)), GasCodeSponsor.Reason.VoucherInvalid);
         _expectReject(_signCtx(userC, _voucher(userC, CODE_B)), GasCodeSponsor.Reason.CodeBoundElsewhere);
         GasCodeSponsor.Code memory afterB = sponsor.codeOf(CODE_B);
         assertEq(afterB.spent, before.spent);
         assertEq(afterB.txCount, before.txCount);
-        assertEq(sponsor.totalReserved(), totalBefore);
         assertTrue(_willPay(_signCtx(userB, _voucher(userB, CODE_B))), "B control still works");
     }
 
@@ -374,9 +392,9 @@ contract GasCodeSponsorTest is Base {
         vm.expectRevert(GasCodeSponsor.NotOwner.selector);
         sponsor.setAllowed(address(book), SHOUT, true);
         vm.expectRevert(GasCodeSponsor.NotOwner.selector);
-        sponsor.setCaps(1, 1, 1);
+        sponsor.setCaps(1, 1);
         vm.expectRevert(GasCodeSponsor.NotOwner.selector);
-        sponsor.setCampaignBudget(1);
+        sponsor.setMinEpoch(1);
         vm.expectRevert(GasCodeSponsor.NotOwner.selector);
         sponsor.revoke(CODE_A);
         vm.expectRevert(GasCodeSponsor.NotOwner.selector);
@@ -411,14 +429,14 @@ contract GasCodeSponsorTest is Base {
 
     function test_ConstructorRejectsZeroOwner() public {
         vm.expectRevert(GasCodeSponsor.ZeroAddress.selector);
-        new GasCodeSponsor(ISponsorRegistry(address(registry)), address(0), issuer, 1, 1, 1);
+        new GasCodeSponsor(ISponsorRegistry(address(registry)), address(0), issuer, 1, 1);
     }
 
     // ------------------------------------------------------------------ digest cross-check vector
 
     /// @dev The same vector is checked in cli/lib/voucher.test.ts with viem's hashTypedData.
     function test_VoucherDigestVector() public {
-        GasCodeSponsor impl = new GasCodeSponsor(ISponsorRegistry(address(registry)), owner, issuer, 1, 1, 1);
+        GasCodeSponsor impl = new GasCodeSponsor(ISponsorRegistry(address(registry)), owner, issuer, 1, 1);
         vm.etch(address(0x00000000000000000000000000000000000c0dE5), address(impl).code);
         GasCodeSponsor at = GasCodeSponsor(payable(address(0x00000000000000000000000000000000000c0dE5)));
         vm.chainId(688689 + 1); // forces the domain separator to be rebuilt for the etched address
@@ -437,5 +455,5 @@ contract GasCodeSponsorTest is Base {
         assertEq(d, VECTOR_DIGEST);
     }
 
-    bytes32 internal constant VECTOR_DIGEST = 0x98a707bf2cc1d99de01c5911b7fcec5bc4edc086b4433fa09e2dbed13f03b995;
+    bytes32 internal constant VECTOR_DIGEST = 0x21d62e35c6eb37adb9b906847d6364aae7b37a18623eaf57638f542f139ecd6b;
 }

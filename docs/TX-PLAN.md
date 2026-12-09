@@ -70,5 +70,11 @@ Estimated cost: committee accounts A/B/C use only Faucet allowance except V-20 (
 
 ## 5. Status
 
-S1-S3 and V-2..V-27 were sent on 9 Dec 2026 by `npm run gascode -- e2e` (V-1 skipped: no reference app address
-yet). Every hash is in SUBMISSION_PROOF.md. One demo wallet (`user1`) was created. The ACT ladder needed one step (1 wei).
+- **v1, 9 Dec 2026:** S1-S3 and V-2..V-27 sent by `npm run gascode -- e2e` against GasCodeSponsor v1
+  `0xf67d…87fa` (V-1 skipped). Demo wallet `user1`. ACT ladder: one step (1 wei). Kept as history in
+  `evidence/verify-v1.json`; v1 is superseded because it read `block.timestamp` and wrote a global slot.
+- **Step 2 baseline, 9 Dec 2026:** 3 transactions on the organizers' ChallengeSponsor (`npm run gascode -- challenge`):
+  B `run(1)`, C `run(1)`, A `run(0)`. Hashes in SUBMISSION_PROOF.md.
+- **v2, 9 Dec 2026:** S1-S3 again for GasCodeSponsor v2 and GuestBook v2 (deploy, `setAllowed`), then V-2..V-27 again
+  with demo wallet `user2` (`verify --user user2`). Two demo wallets used of three.
+- One additional diagnostic 0x53 from `user1` after the v1 run (not part of the suite, not repeated).

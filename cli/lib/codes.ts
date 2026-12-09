@@ -40,7 +40,8 @@ export interface CodeRecord {
   batch: string;
   budgetWei: string;
   maxTx: number;
-  expiry: number; // unix seconds
+  expiry: number; // unix seconds, enforced by the redeem server
+  epoch?: number; // voucher epoch signed into payerData (on-chain cut-off, see setMinEpoch); default 1
   target: Address;
   selector: Hex;
   boundTo?: Address;

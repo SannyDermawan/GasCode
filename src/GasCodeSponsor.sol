@@ -13,7 +13,15 @@ import {ISponsorRegistry} from "./interfaces/ISponsorRegistry.sol";
 ///   - binds the code to the first address that uses it (one code, one wallet, forever);
 ///   - fixes the code's gas budget (wei) and transaction count the first time it is used;
 ///   - charges every accepted request at its worst case, gasLimit * maxFeePerGas, before the body runs;
-///   - refuses anything outside the owner's allowlist, caps, expiry, revocation or campaign budget.
+///   - refuses anything outside the owner's allowlist, caps, voucher epoch or revocation.
+///
+/// Atlantic rules this contract follows (starter kit SPONSOR_POLICY_NOTES.md):
+///   - deterministic: `willPay` reads no block.timestamp, block.number or blockhash and calls no other
+///     contract (ecrecover is a precompile). Expiry is an owner-controlled epoch, not a clock;
+///   - parallel-friendly: the only slot `willPay` writes is the code's own `Code` record, and a code is
+///     bound to one sender, so sponsored transactions of different users never share a write slot.
+///     There is deliberately no global counter; the vault's locked balance is the campaign ceiling;
+///   - `ctx.sender == msg.sender`, canonical `true`, and no other power granted from `msg.sender`.
 ///
 /// A refusal never reverts: `willPay` emits `Rejected(sender, reason)` and returns false, so a direct
 /// (self-paid) call leaves a readable reason on the explorer, and `preflight` returns the same reason
@@ -22,7 +30,7 @@ import {ISponsorRegistry} from "./interfaces/ISponsorRegistry.sol";
 /// The contract never sends its vault, or anything else, to users. Only the owner can move vault funds.
 ///
 /// payerData layout (125 bytes, packed):
-///   codeId (32) | budgetWei (16) | maxTx (4) | expiry (8) | r (32) | s (32) | v (1)
+///   codeId (32) | budgetWei (16) | maxTx (4) | epoch (8) | r (32) | s (32) | v (1)
 /// The signed EIP-712 struct also binds sender, target and selector, taken from the PaymentContext,
 /// so a voucher cannot be replayed by another address or against another function.
 contract GasCodeSponsor is ISponsor, IERC165 {
@@ -43,13 +51,11 @@ contract GasCodeSponsor is ISponsor, IERC165 {
         FeeTooHigh, // 8  maxFeePerGas > maxFeeCap
         VoucherMissing, // 9  payerData is not exactly 125 bytes
         VoucherInvalid, // 10 bad signature, or not signed by the current issuer for this sender/target/selector
-        VoucherExpired, // 11 block.timestamp > expiry
+        VoucherExpired, // 11 voucher epoch < minEpoch (the owner expired that generation of codes)
         CodeRevoked, // 12
         CodeBoundElsewhere, // 13 the code is already bound to another address
         TxLimitReached, // 14 txCount >= maxTx
-        CodeBudgetExhausted, // 15 spent + cost > budget
-        CampaignBudgetExhausted, // 16 totalReserved + cost > campaignBudget
-        Cooldown // 17 too soon after this code's previous sponsored request
+        CodeBudgetExhausted // 15 spent + cost > budget
     }
 
     /// @notice Per-code accounting. Two storage slots.
@@ -57,7 +63,6 @@ contract GasCodeSponsor is ISponsor, IERC165 {
         address boundTo; // first sender that used the code; zero until first use
         uint32 txCount; // accepted requests so far
         uint32 maxTx; // fixed at first use
-        uint32 lastUsed; // timestamp of the last accepted request (fits until 2106)
         uint128 spent; // worst-case wei reserved so far
         uint128 budget; // fixed at first use
     }
@@ -72,7 +77,7 @@ contract GasCodeSponsor is ISponsor, IERC165 {
     uint256 private constant HALF_ORDER = 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0;
 
     bytes32 public constant VOUCHER_TYPEHASH = keccak256(
-        "GasVoucher(address sender,bytes32 codeId,uint128 budgetWei,uint32 maxTx,uint64 expiry,address target,bytes4 selector)"
+        "GasVoucher(address sender,bytes32 codeId,uint128 budgetWei,uint32 maxTx,uint64 epoch,address target,bytes4 selector)"
     );
     bytes32 private constant DOMAIN_TYPEHASH =
         keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
@@ -94,10 +99,7 @@ contract GasCodeSponsor is ISponsor, IERC165 {
 
     uint64 public gasLimitCap;
     uint128 public maxFeeCap;
-    uint32 public cooldown; // seconds between accepted requests of one code; 0 = off
-
-    uint256 public campaignBudget; // hard ceiling on the sum of all reservations, in wei
-    uint256 public totalReserved; // sum of all reservations so far, in wei
+    uint64 public minEpoch; // vouchers signed for an older epoch are expired
 
     mapping(address target => mapping(bytes4 selector => bool)) public allowed;
     mapping(bytes32 codeId => Code) internal _codes;
@@ -113,8 +115,8 @@ contract GasCodeSponsor is ISponsor, IERC165 {
 
     event IssuerSet(address indexed issuer);
     event AllowedSet(address indexed target, bytes4 indexed selector, bool allowed);
-    event CapsSet(uint64 gasLimitCap, uint128 maxFeeCap, uint32 cooldown);
-    event CampaignBudgetSet(uint256 campaignBudget);
+    event CapsSet(uint64 gasLimitCap, uint128 maxFeeCap);
+    event MinEpochSet(uint64 minEpoch);
     event CodeRevokedEvent(bytes32 indexed codeId);
     event PausedSet(bool paused);
     event OwnershipTransferStarted(address indexed previousOwner, address indexed newOwner);
@@ -137,8 +139,7 @@ contract GasCodeSponsor is ISponsor, IERC165 {
         address owner_,
         address issuer_,
         uint64 gasLimitCap_,
-        uint128 maxFeeCap_,
-        uint256 campaignBudget_
+        uint128 maxFeeCap_
     ) {
         if (owner_ == address(0)) revert ZeroAddress();
         registry = registry_;
@@ -146,13 +147,13 @@ contract GasCodeSponsor is ISponsor, IERC165 {
         issuer = issuer_;
         gasLimitCap = gasLimitCap_;
         maxFeeCap = maxFeeCap_;
-        campaignBudget = campaignBudget_;
+        minEpoch = 1; // epoch 0 is never valid, so a zeroed voucher field cannot pass
         _cachedChainId = block.chainid;
         _cachedDomainSeparator = _buildDomainSeparator();
         emit OwnershipTransferred(address(0), owner_);
         emit IssuerSet(issuer_);
-        emit CapsSet(gasLimitCap_, maxFeeCap_, 0);
-        emit CampaignBudgetSet(campaignBudget_);
+        emit CapsSet(gasLimitCap_, maxFeeCap_);
+        emit MinEpochSet(1);
     }
 
     // ----------------------------------------------------------------------------------------------
@@ -184,8 +185,6 @@ contract GasCodeSponsor is ISponsor, IERC165 {
         uint32 count = c.txCount + 1;
         c.spent = spent;
         c.txCount = count;
-        c.lastUsed = uint32(block.timestamp);
-        totalReserved += cost;
 
         emit Sponsored(codeId, ctx.sender, cost, count, spent);
         return true;
@@ -216,8 +215,8 @@ contract GasCodeSponsor is ISponsor, IERC165 {
 
         bytes32 codeId = bytes32(pd[:32]);
         if (!_signedByIssuer(ctx.sender, call.to, selector, pd)) return (Reason.VoucherInvalid, codeId, 0);
-        (uint128 budgetWei, uint32 maxTx, uint64 expiry) = _voucherLimits(pd);
-        if (block.timestamp > expiry) return (Reason.VoucherExpired, codeId, 0);
+        (uint128 budgetWei, uint32 maxTx, uint64 epoch) = _voucherLimits(pd);
+        if (epoch < minEpoch) return (Reason.VoucherExpired, codeId, 0);
         if (revoked[codeId]) return (Reason.CodeRevoked, codeId, 0);
         return _checkCode(ctx, codeId, budgetWei, maxTx);
     }
@@ -238,11 +237,6 @@ contract GasCodeSponsor is ISponsor, IERC165 {
         // gasLimit < 2^64 and maxFeePerGas <= maxFeeCap < 2^128, so the product fits in 192 bits.
         uint256 cost = uint256(ctx.gasLimit) * ctx.maxFeePerGas;
         if (c.spent + cost > budget) return (Reason.CodeBudgetExhausted, codeId, cost);
-        if (totalReserved + cost > campaignBudget) return (Reason.CampaignBudgetExhausted, codeId, cost);
-        uint256 cd = cooldown;
-        if (cd != 0 && c.txCount != 0 && block.timestamp < uint256(c.lastUsed) + cd) {
-            return (Reason.Cooldown, codeId, cost);
-        }
         return (Reason.None, codeId, cost);
     }
 
@@ -251,16 +245,16 @@ contract GasCodeSponsor is ISponsor, IERC165 {
         view
         returns (bool)
     {
-        (uint128 budgetWei, uint32 maxTx, uint64 expiry) = _voucherLimits(pd);
-        bytes32 digest = _voucherDigest(sender, bytes32(pd[:32]), budgetWei, maxTx, expiry, target, selector);
+        (uint128 budgetWei, uint32 maxTx, uint64 epoch) = _voucherLimits(pd);
+        bytes32 digest = _voucherDigest(sender, bytes32(pd[:32]), budgetWei, maxTx, epoch, target, selector);
         address signer = _recover(digest, bytes32(pd[60:92]), bytes32(pd[92:124]), uint8(pd[124]));
         return signer != address(0) && signer == issuer;
     }
 
-    function _voucherLimits(bytes calldata pd) private pure returns (uint128 budgetWei, uint32 maxTx, uint64 expiry) {
+    function _voucherLimits(bytes calldata pd) private pure returns (uint128 budgetWei, uint32 maxTx, uint64 epoch) {
         budgetWei = uint128(bytes16(pd[32:48]));
         maxTx = uint32(bytes4(pd[48:52]));
-        expiry = uint64(bytes8(pd[52:60]));
+        epoch = uint64(bytes8(pd[52:60]));
     }
 
     // ----------------------------------------------------------------------------------------------
@@ -277,11 +271,11 @@ contract GasCodeSponsor is ISponsor, IERC165 {
         bytes32 codeId,
         uint128 budgetWei,
         uint32 maxTx,
-        uint64 expiry,
+        uint64 epoch,
         address target,
         bytes4 selector
     ) external view returns (bytes32) {
-        return _voucherDigest(sender, codeId, budgetWei, maxTx, expiry, target, selector);
+        return _voucherDigest(sender, codeId, budgetWei, maxTx, epoch, target, selector);
     }
 
     function _voucherDigest(
@@ -289,12 +283,12 @@ contract GasCodeSponsor is ISponsor, IERC165 {
         bytes32 codeId,
         uint128 budgetWei,
         uint32 maxTx,
-        uint64 expiry,
+        uint64 epoch,
         address target,
         bytes4 selector
     ) private view returns (bytes32) {
         bytes32 structHash =
-            keccak256(abi.encode(VOUCHER_TYPEHASH, sender, codeId, budgetWei, maxTx, expiry, target, selector));
+            keccak256(abi.encode(VOUCHER_TYPEHASH, sender, codeId, budgetWei, maxTx, epoch, target, selector));
         return keccak256(abi.encodePacked("\x19\x01", domainSeparator(), structHash));
     }
 
@@ -337,16 +331,17 @@ contract GasCodeSponsor is ISponsor, IERC165 {
         emit AllowedSet(target, selector, isAllowed);
     }
 
-    function setCaps(uint64 gasLimitCap_, uint128 maxFeeCap_, uint32 cooldown_) external onlyOwner {
+    function setCaps(uint64 gasLimitCap_, uint128 maxFeeCap_) external onlyOwner {
         gasLimitCap = gasLimitCap_;
         maxFeeCap = maxFeeCap_;
-        cooldown = cooldown_;
-        emit CapsSet(gasLimitCap_, maxFeeCap_, cooldown_);
+        emit CapsSet(gasLimitCap_, maxFeeCap_);
     }
 
-    function setCampaignBudget(uint256 campaignBudget_) external onlyOwner {
-        campaignBudget = campaignBudget_;
-        emit CampaignBudgetSet(campaignBudget_);
+    /// @notice Expires every voucher signed for an epoch below `minEpoch_`, bound codes included.
+    ///         Wall-clock expiry is enforced by the redeem server; this is the deterministic on-chain cut-off.
+    function setMinEpoch(uint64 minEpoch_) external onlyOwner {
+        minEpoch = minEpoch_;
+        emit MinEpochSet(minEpoch_);
     }
 
     function revoke(bytes32 codeId) external onlyOwner {

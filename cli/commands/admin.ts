@@ -53,7 +53,6 @@ export async function deployCmd(args: Args): Promise<Deployment> {
     issuer,
     DEFAULTS.gasLimitCap,
     DEFAULTS.maxFeeCap,
-    DEFAULTS.campaignBudgetWei,
   ]);
   console.log(`  GasCodeSponsor  ${sponsor.address}  ${txUrl(sponsor.hash)}`);
   const allow = await sendTx(key, {
@@ -98,6 +97,14 @@ export function issue(args: Args): { batch: string; file: string; codes: string[
   const expiry = Math.floor(Date.now() / 1000) + ttl;
 
   const db = loadCodeDb();
+  // Campaign ceiling, enforced at issue time: willPay keeps no global counter (Atlantic runs sponsored
+  // transactions in parallel), so the sum of signed budgets is capped here and by the vault balance.
+  const campaign = parseEther(str(args, 'campaign', formatEther(DEFAULTS.campaignBudgetWei))!);
+  const already = db.codes.filter((c) => !c.revoked && c.target === target).reduce((t, c) => t + BigInt(c.budgetWei), 0n);
+  if (already + budgetWei * BigInt(count) > campaign && !args.force) {
+    throw new Error(`issuing would sign ${formatEther(already + budgetWei * BigInt(count))} PHRS of budgets, above the campaign ceiling ${formatEther(campaign)} (raise --campaign or pass --force)`);
+  }
+  const epoch = d.epoch ?? 1;
   const lines = ['code,budget_phrs,max_tx,expires_utc'];
   const codes: string[] = [];
   for (let i = 0; i < count; i++) {
@@ -109,6 +116,7 @@ export function issue(args: Args): { batch: string; file: string; codes: string[
       budgetWei: budgetWei.toString(),
       maxTx,
       expiry,
+      epoch,
       target,
       selector,
       failedAttempts: 0,
@@ -123,7 +131,7 @@ export function issue(args: Args): { batch: string; file: string; codes: string[
   writeFileSync(file, lines.join('\n') + '\n');
   const worst = budgetWei * BigInt(count);
   console.log(`Issued ${count} codes in batch ${batch}: ${formatEther(budgetWei)} PHRS and ${maxTx} tx each, expiring ${new Date(expiry * 1000).toISOString()}.`);
-  console.log(`Worst-case sponsor exposure for this batch: ${formatEther(worst)} PHRS (count × budget); the on-chain campaign ceiling still applies.`);
+  console.log(`Worst-case sponsor exposure for this batch: ${formatEther(worst)} PHRS (count × budget); the vault's locked balance is the hard on-chain ceiling.`);
   console.log(`Codes written to ${file} (gitignored; print or share it, do not commit it).`);
   return { batch, file, codes };
 }
@@ -143,6 +151,19 @@ export async function revokeCmd(args: Args): Promise<Hex> {
     saveCodeDb(db);
   }
   console.log(`revoked ${codeId}: ${txUrl(sent.hash)}`);
+  return sent.hash;
+}
+
+/** Expires every voucher signed so far (bound codes included): raises the contract's minEpoch by one. */
+export async function expireAllCmd(): Promise<Hex> {
+  const d = requireDeployment();
+  const next = (d.epoch ?? 1) + 1;
+  const sent = await sendTx(roleKey('deployer'), {
+    to: d.sponsor,
+    data: encodeFunctionData({ abi: sponsorAbi(), functionName: 'setMinEpoch', args: [BigInt(next)] }),
+  });
+  writeJson(DEPLOYMENTS_FILE, { ...d, epoch: next });
+  console.log(`minEpoch -> ${next}: every earlier voucher is now refused (VoucherExpired). ${txUrl(sent.hash)}`);
   return sent.hash;
 }
 
@@ -195,13 +216,12 @@ export async function statusCmd(args: Args): Promise<void> {
   }
   if (d) {
     const abi = sponsorAbi();
-    const [total, budget, issuer, paused] = await Promise.all([
-      read<bigint>(abi, d.sponsor, 'totalReserved'),
-      read<bigint>(abi, d.sponsor, 'campaignBudget'),
+    const [minEpoch, issuer, paused] = await Promise.all([
+      read<bigint>(abi, d.sponsor, 'minEpoch'),
       read<Address>(abi, d.sponsor, 'issuer'),
       read<boolean>(abi, d.sponsor, 'paused'),
     ]);
-    console.log(`GasCode ${addrUrl(d.sponsor)}  issuer=${issuer}  paused=${paused}  reserved=${formatEther(total)} / ${formatEther(budget)} PHRS`);
+    console.log(`GasCode ${addrUrl(d.sponsor)}  issuer=${issuer}  paused=${paused}  minEpoch=${minEpoch}  (local signing epoch ${d.epoch ?? 1})`);
   }
 }
 

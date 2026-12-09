@@ -113,7 +113,7 @@ export async function redeem(cfg: RedeemConfig, rawCode: string, rawAddress: str
       codeId: rec.codeId,
       budgetWei: BigInt(rec.budgetWei),
       maxTx: rec.maxTx,
-      expiry: BigInt(rec.expiry),
+      epoch: BigInt(rec.epoch ?? 1),
       target: rec.target,
       selector: rec.selector,
     },

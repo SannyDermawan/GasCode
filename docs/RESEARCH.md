@@ -114,3 +114,20 @@ submit-ready by the end of 13 December.
   FaucetSponsor.
 - Path A (when 20 PHRS arrive): `lockFor(GasCodeSponsor)` with 20+ PHRS, `setMaxGasPrice(1 gwei)`,
   then the same onboarding with GasCode as the payer. No contract change.
+
+## Step 2 update (published 9 Dec 2026)
+
+Source: the organizers' Step 2 guide and starter kit
+[code-tsao/pharos-sponsored-tx-challenge-starter-kit](https://github.com/code-tsao/pharos-sponsored-tx-challenge-starter-kit)
+(commit 9e5d8d6). What changed for us, and what we did:
+
+| Fact | Effect on GasCode |
+| --- | --- |
+| Deadline **Sat 19 Dec 2026, 23:59 UTC+8**; Track 1 funding requests by Wed 16 Dec | Planning date moved from 13 Dec |
+| `ChallengeSponsor` `0xfa21…431B` and `ReferenceApp` `0x8C8b…0983` (`run(n)`, `run(0)` reverts); A 0.02, B 0.01, C 0 budget | `npm run gascode -- challenge` proves B control, C declined and A approved-then-reverted on it |
+| Boundaries must be re-proven against ChallengeSponsor **or your own funded sponsor** | ChallengeSponsor baseline + GasCode's own policy cases (direct `willPay`) until GasCode is funded |
+| Track 1 sponsors can request vault funding (code@pharos.xyz, "Track 1 funding: <team>"), code reviewed first | This is Path A |
+| Policy rules: `willPay` must be deterministic (no `block.timestamp`/`number`/`blockhash`, no external calls) and should not write a shared slot (Atlantic runs sponsored txs in parallel, conflicts by slot) | **v1 broke both** (timestamp expiry and cooldown; global `totalReserved`). v2 uses an owner-set epoch, drops the cooldown and the global counter, and tests the write set with `vm.accesses`. v1 (`0xf67d…87fa`) is kept only as history in `deployments/atlantic-v1.json` and `evidence/verify-v1.json` |
+| The guide names the token `PROS`; the explorer and RPC still show `PHRS` | We keep `PHRS` in text; same token |
+| The pool runs `willPay` at admission only to infer read/write sets, never to reject | Matches what we saw: policy refusals are included with status 0 |
+| Contracts should be source-verified on pharosscan | GasCodeSponsor and GuestBook v2 verified through the SocialScan API (`forge verify-contract --verifier blockscout --verifier-url https://api.socialscan.io/pharos-atlantic-testnet/v1/explorer/command_api/contract`) |

@@ -15,7 +15,7 @@ contract GasCodeSponsorFuzzTest is Base {
     function testFuzz_AllowlistIsExact(address target, bytes4 selector, bytes calldata tail) public {
         vm.assume(!(target == address(book) && selector == SIGN));
         bytes memory data = abi.encodePacked(selector, tail);
-        bytes memory pd = _payerData(ISSUER_PK, userA, CODE_A, BUDGET, MAX_TX, uint64(block.timestamp + 1 days), target, selector);
+        bytes memory pd = _payerData(ISSUER_PK, userA, CODE_A, BUDGET, MAX_TX, EPOCH, target, selector);
         PaymentContext memory ctx = _ctx(userA, target, 0, data, 100_000, 1 gwei, pd);
         assertEq(uint8(_reason(ctx)), uint8(GasCodeSponsor.Reason.TargetNotAllowed));
         assertFalse(_willPay(ctx));
@@ -75,7 +75,6 @@ contract GasCodeSponsorFuzzTest is Base {
         vm.prank(caller, caller);
         assertFalse(sponsor.willPay(ctx));
         assertEq(sponsor.codeOf(CODE_A).spent, 0);
-        assertEq(sponsor.totalReserved(), 0);
     }
 
     /// Random payerData never authorizes anything.
@@ -91,7 +90,7 @@ contract GasCodeSponsorFuzzTest is Base {
         budget = uint128(bound(budget, 1, 1 ether));
         maxTx = uint32(bound(maxTx, 1, 12));
         bytes memory pd =
-            _payerData(ISSUER_PK, userA, CODE_A, budget, maxTx, uint64(block.timestamp + 1 days), address(book), SIGN);
+            _payerData(ISSUER_PK, userA, CODE_A, budget, maxTx, EPOCH, address(book), SIGN);
         uint256 accepted;
         for (uint256 i = 0; i < gasLimits.length; i++) {
             uint64 g = uint64(bound(gasLimits[i], 21_000, GAS_CAP));
@@ -101,17 +100,16 @@ contract GasCodeSponsorFuzzTest is Base {
             assertLe(c.txCount, maxTx);
         }
         assertEq(sponsor.codeOf(CODE_A).txCount, accepted);
-        assertEq(sponsor.totalReserved(), sponsor.codeOf(CODE_A).spent);
     }
 
-    /// Expired vouchers are refused at any time after expiry.
-    function testFuzz_Expiry(uint64 expiry, uint64 nowTs) public {
-        expiry = uint64(bound(expiry, 1, type(uint32).max));
-        nowTs = uint64(bound(nowTs, 1, type(uint32).max));
+    /// A voucher is expired exactly when its epoch is below the owner's minEpoch, whatever the block time.
+    function testFuzz_EpochExpiry(uint64 epoch, uint64 minEpoch, uint32 nowTs) public {
         vm.warp(nowTs);
-        bytes memory pd = _payerData(ISSUER_PK, userA, CODE_A, BUDGET, MAX_TX, expiry, address(book), SIGN);
+        vm.prank(owner);
+        sponsor.setMinEpoch(minEpoch);
+        bytes memory pd = _payerData(ISSUER_PK, userA, CODE_A, BUDGET, MAX_TX, epoch, address(book), SIGN);
         GasCodeSponsor.Reason r = _reason(_signCtx(userA, pd));
-        if (nowTs > expiry) assertEq(uint8(r), uint8(GasCodeSponsor.Reason.VoucherExpired));
+        if (epoch < minEpoch) assertEq(uint8(r), uint8(GasCodeSponsor.Reason.VoucherExpired));
         else assertEq(uint8(r), uint8(GasCodeSponsor.Reason.None));
     }
 }

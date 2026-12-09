@@ -7,7 +7,7 @@ export interface Voucher {
   codeId: Hex; // bytes32
   budgetWei: bigint; // uint128
   maxTx: number; // uint32
-  expiry: bigint; // uint64, unix seconds
+  epoch: bigint; // uint64, the contract's voucher generation (owner-controlled, not a clock)
   target: Address;
   selector: Hex; // bytes4
 }
@@ -18,7 +18,7 @@ export const VOUCHER_TYPES = {
     { name: 'codeId', type: 'bytes32' },
     { name: 'budgetWei', type: 'uint128' },
     { name: 'maxTx', type: 'uint32' },
-    { name: 'expiry', type: 'uint64' },
+    { name: 'epoch', type: 'uint64' },
     { name: 'target', type: 'address' },
     { name: 'selector', type: 'bytes4' },
   ],
@@ -39,7 +39,7 @@ export function voucherDigest(v: Voucher, chainId: number, sponsor: Address): He
   });
 }
 
-/** Signs a voucher and packs it: codeId | budget(16) | maxTx(4) | expiry(8) | r | s | v. */
+/** Signs a voucher and packs it: codeId | budget(16) | maxTx(4) | epoch(8) | r | s | v. */
 export async function signVoucher(v: Voucher, chainId: number, sponsor: Address, issuerKey: Hex): Promise<Hex> {
   if (v.budgetWei < 0n || v.budgetWei >= 2n ** 128n) throw new Error('budget must fit uint128');
   if (v.maxTx < 0 || v.maxTx >= 2 ** 32) throw new Error('maxTx must fit uint32');
@@ -49,7 +49,7 @@ export async function signVoucher(v: Voucher, chainId: number, sponsor: Address,
     pad(v.codeId, { size: 32 }),
     numberToHex(v.budgetWei, { size: 16 }),
     numberToHex(v.maxTx, { size: 4 }),
-    numberToHex(v.expiry, { size: 8 }),
+    numberToHex(v.epoch, { size: 8 }),
     sig.r,
     sig.s,
     vByte,
@@ -59,12 +59,12 @@ export async function signVoucher(v: Voucher, chainId: number, sponsor: Address,
 }
 
 /** Reads the voucher limits back out of payerData (sender, target and selector come from the tx). */
-export function unpackPayerData(pd: Hex): { codeId: Hex; budgetWei: bigint; maxTx: number; expiry: bigint } {
+export function unpackPayerData(pd: Hex): { codeId: Hex; budgetWei: bigint; maxTx: number; epoch: bigint } {
   if (size(pd) !== PAYER_DATA_LENGTH) throw new Error(`payerData must be ${PAYER_DATA_LENGTH} bytes`);
   return {
     codeId: slice(pd, 0, 32),
     budgetWei: hexToBigInt(slice(pd, 32, 48)),
     maxTx: Number(hexToBigInt(slice(pd, 48, 52))),
-    expiry: hexToBigInt(slice(pd, 52, 60)),
+    epoch: hexToBigInt(slice(pd, 52, 60)),
   };
 }

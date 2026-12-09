@@ -60,8 +60,6 @@ export const REASONS = [
   'CodeBoundElsewhere',
   'TxLimitReached',
   'CodeBudgetExhausted',
-  'CampaignBudgetExhausted',
-  'Cooldown',
 ] as const;
 export type ReasonName = (typeof REASONS)[number];
 

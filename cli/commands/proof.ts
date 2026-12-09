@@ -7,6 +7,7 @@ import { EVIDENCE_DIR, PROOF_FILE, addrUrl, txUrl } from '../lib/config.ts';
 import { readJson } from '../lib/store.ts';
 import type { Args } from './admin.ts';
 import type { Evidence, Step } from './verify.ts';
+import { CHALLENGE_FILE, type ChallengeEvidence } from './challenge.ts';
 
 const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 const link = (h?: string) => (h ? `[\`${short(h)}\`](${txUrl(h as `0x${string}`)})` : '-');
@@ -36,6 +37,20 @@ export function writeProof(ev: Evidence): void {
   L.push('');
   L.push(`**Result: ${passed}/${ev.cases.length} cases passed. Funding path: ${ev.path === 'A' ? 'A, GasCode\'s own vault is above the water level and pays' : 'B, GasCode\'s vault is below the 20 PHRS water level; the policy runs on chain through direct `willPay` calls and the sponsored flows use the official FaucetSponsor'}.**`);
   L.push('');
+  const ch = readJson<ChallengeEvidence | undefined>(CHALLENGE_FILE, undefined);
+  if (ch) {
+    L.push('## Step 2 baseline on ChallengeSponsor');
+    L.push('');
+    L.push(`The organizers' [ChallengeSponsor](${addrUrl(ch.challengeSponsor)}) and [ReferenceApp](${addrUrl(ch.referenceApp)}), sent by \`npm run gascode -- challenge\` at ${ch.generatedAt}. Each row shows the sponsor's read-only \`checkPayment\` preview, \`remainingBudgetWei\` at blocks N-1 and N, the \`QuotaReserved\` log and the sender's balance change. Raw data: [\`evidence/challenge.json\`](evidence/challenge.json).`);
+    L.push('');
+    L.push('| Step | Sender | Call | Preview | Tx | Block | Expected | Observed | Verdict |');
+    L.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+    for (const s of ch.steps)
+      L.push(`| ${s.id} ${s.title} | ${s.role} \`${s.sender}\` | \`${s.call}\` | ${s.preview.decision} (reserve ${phrs(s.preview.reserveWei)}) | ${link(s.hash)} | ${s.block ?? '-'} | ${s.expected} | ${s.observed} | **${s.verdict}** |`);
+    L.push('');
+    L.push('B-CTRL is the clean control. C-DECL and A-RVRT are the two on-chain boundaries on the shared rules; the GasCode policy boundaries follow below.');
+    L.push('');
+  }
   L.push('## Contracts');
   L.push('');
   L.push('| Contract | Address | Deploy tx |');
@@ -93,7 +108,7 @@ export function writeProof(ev: Evidence): void {
     L.push('| --- | --- | --- | --- | --- |');
     for (const a of s.accounts) L.push(`| ${a.label} | \`${a.address}\` | ${a.activated} | ${phrs(a.balanceWei)} | ${phrs(a.faucetAllowanceWei)} |`);
     L.push('');
-    L.push(`Vaults: ${s.vaults.map((v) => `${v.label} ${phrs(v.lockedWei)} PHRS (water level ${phrs(v.waterLevelWei)})`).join('; ')}. GasCode total reserved: ${phrs(s.gascode.totalReservedWei)} PHRS.`);
+    L.push(`Vaults: ${s.vaults.map((v) => `${v.label} ${phrs(v.lockedWei)} PHRS (water level ${phrs(v.waterLevelWei)})`).join('; ')}. GasCode reserved by this suite's codes: ${phrs(s.gascode.totalReservedWei)} PHRS.`);
     L.push('');
   }
   L.push('## Reproduce');

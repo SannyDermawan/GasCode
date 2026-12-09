@@ -120,8 +120,6 @@ export function fallbackHint(reason: string): string {
     CodeBudgetExhausted: 'this code has used its whole gas budget',
     VoucherExpired: 'this code has expired',
     CodeRevoked: 'the sponsor revoked this code',
-    CampaignBudgetExhausted: 'the sponsor campaign budget is used up',
-    Cooldown: 'wait for the per-code cooldown and retry',
   };
   return `Not sponsored: ${why[reason] ?? reason}. Fallback: pay gas yourself with an ordinary transaction, or redeem a new code.`;
 }

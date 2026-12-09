@@ -1,0 +1,136 @@
+{
+  "generatedAt": "2026-12-09T16:04:29.685Z",
+  "chainId": 688689,
+  "challengeSponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+  "referenceApp": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+  "steps": [
+    {
+      "id": "B-CTRL",
+      "title": "Account B clean control",
+      "role": "B",
+      "sender": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
+      "call": "ReferenceApp.run(1)",
+      "expected": "success; QuotaReserved; B pays nothing",
+      "preview": {
+        "decision": "Approved",
+        "reserveWei": "150000000000000",
+        "remainingWei": "10000000000000000"
+      },
+      "observed": "success; QuotaReserved 0.00015; budget 0.01 -> 0.00985; sender Δ 0; paid by payer vault",
+      "verdict": "pass",
+      "hash": "0xaaa0eb5c71f9a2d995d3851c782231b9fd37d877a2f77c097f9b515930095113",
+      "block": "34262312",
+      "status": "success",
+      "budgetBefore": "10000000000000000",
+      "budgetAfter": "9850000000000000",
+      "quotaReserved": {
+        "reservedWei": "150000000000000",
+        "remainingWei": "9850000000000000"
+      },
+      "fee": {
+        "hash": "0xaaa0eb5c71f9a2d995d3851c782231b9fd37d877a2f77c097f9b515930095113",
+        "block": "34262312",
+        "type": "0x53",
+        "status": "success",
+        "sender": "0x36dc71f9c059fd734fb5bd460d412a7b2c7faa82",
+        "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "gasUsed": "34266",
+        "effectiveGasPrice": "1000000000",
+        "fee": "34266000000000",
+        "senderBefore": "19979000000000000",
+        "senderAfter": "19979000000000000",
+        "senderDelta": "0",
+        "paidBy": "payer vault",
+        "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262312",
+        "vaultBefore": "409999349243000000000",
+        "vaultAfter": "409999314977000000000",
+        "vaultDelta": "-34266000000000",
+        "payerFeesInBlock": "34266000000000"
+      }
+    },
+    {
+      "id": "C-DECL",
+      "title": "Account C (no budget) is declined",
+      "role": "C",
+      "sender": "0x41f50a398d342b5db40dAd178Cee7A0E8Bd53d62",
+      "call": "ReferenceApp.run(1)",
+      "expected": "status 0; no QuotaReserved; budget unchanged; C pays its own gas",
+      "preview": {
+        "decision": "InsufficientBudget",
+        "reserveWei": "150000000000000",
+        "remainingWei": "0"
+      },
+      "observed": "status 0; no QuotaReserved; budget 0 -> 0; sender Δ -0.000028612; paid by sender",
+      "verdict": "pass",
+      "hash": "0x666b03126b5182c7d48ca2d475cfe84351abf5bc037bafde3f6af7f3a5110e3d",
+      "block": "34262329",
+      "status": "status 0",
+      "budgetBefore": "0",
+      "budgetAfter": "0",
+      "fee": {
+        "hash": "0x666b03126b5182c7d48ca2d475cfe84351abf5bc037bafde3f6af7f3a5110e3d",
+        "block": "34262329",
+        "type": "0x53",
+        "status": "reverted (status 0)",
+        "sender": "0x41f50a398d342b5db40dad178cee7a0e8bd53d62",
+        "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "gasUsed": "28612",
+        "effectiveGasPrice": "1000000000",
+        "fee": "28612000000000",
+        "senderBefore": "19979000000000000",
+        "senderAfter": "19950388000000000",
+        "senderDelta": "-28612000000000",
+        "paidBy": "sender",
+        "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
+        "vaultBefore": "409999314977000000000",
+        "vaultAfter": "409999314977000000000",
+        "vaultDelta": "0",
+        "payerFeesInBlock": "28612000000000"
+      }
+    },
+    {
+      "id": "A-RVRT",
+      "title": "Account A: approved call whose target reverts",
+      "role": "A",
+      "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+      "call": "ReferenceApp.run(0)",
+      "expected": "status 0; QuotaReserved; budget reduced; A pays nothing (the sponsor pays)",
+      "preview": {
+        "decision": "Approved",
+        "reserveWei": "150000000000000",
+        "remainingWei": "20000000000000000"
+      },
+      "observed": "status 0; QuotaReserved 0.00015; budget 0.02 -> 0.01985; sender Δ 0; paid by payer vault",
+      "verdict": "pass",
+      "hash": "0x2df9349e03b38fc3fdf85b7e029b0465eb0bf93d6b24b8b0f9a054cf20804e96",
+      "block": "34262344",
+      "status": "status 0",
+      "budgetBefore": "20000000000000000",
+      "budgetAfter": "19850000000000000",
+      "quotaReserved": {
+        "reservedWei": "150000000000000",
+        "remainingWei": "19850000000000000"
+      },
+      "fee": {
+        "hash": "0x2df9349e03b38fc3fdf85b7e029b0465eb0bf93d6b24b8b0f9a054cf20804e96",
+        "block": "34262344",
+        "type": "0x53",
+        "status": "reverted (status 0)",
+        "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
+        "payer": "0xfa219f1493d5ee63cebc266327e40f0a299d431b",
+        "gasUsed": "34233",
+        "effectiveGasPrice": "1000000000",
+        "fee": "34233000000000",
+        "senderBefore": "19880921000000000",
+        "senderAfter": "19880921000000000",
+        "senderDelta": "0",
+        "paidBy": "payer vault",
+        "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262344",
+        "vaultBefore": "409999314977000000000",
+        "vaultAfter": "409999280744000000000",
+        "vaultDelta": "-34233000000000",
+        "payerFeesInBlock": "34233000000000"
+      }
+    }
+  ]
+}

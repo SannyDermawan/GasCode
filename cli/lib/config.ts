@@ -85,7 +85,7 @@ export function ensureDir(dir: string): string {
 export const DEFAULTS = {
   gasLimitCap: 300_000n,
   maxFeeCap: 2_000_000_000n, // 2 gwei; the Atlantic base fee is 1 gwei
-  campaignBudgetWei: 50_000_000_000_000_000n, // 0.05 PHRS for all codes together
+  campaignBudgetWei: 50_000_000_000_000_000n, // 0.05 PHRS for all codes together (checked by `issue`)
   codeBudgetWei: 2_000_000_000_000_000n, // 0.002 PHRS per code = 2,000,000 gas at 1 gwei
   codeMaxTx: 10,
   codeTtlSeconds: 7 * 24 * 3600,

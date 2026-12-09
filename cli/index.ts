@@ -2,7 +2,8 @@
 // GasCode CLI. Run with `npm run gascode -- <command> [options]` (Node >= 22.18, no build step).
 import { execFileSync } from 'node:child_process';
 import { ROOT, hasRole } from './lib/config.ts';
-import { deployCmd, fundCmd, issue, keygen, reportCmd, revokeCmd, statusCmd, type Args } from './commands/admin.ts';
+import { challengeCmd } from './commands/challenge.ts';
+import { deployCmd, expireAllCmd, fundCmd, issue, keygen, reportCmd, revokeCmd, statusCmd, type Args } from './commands/admin.ts';
 import { redeemCmd, sendCmd, serveCmd } from './commands/flow.ts';
 import { proofCmd } from './commands/proof.ts';
 import { verifyCmd } from './commands/verify.ts';
@@ -25,6 +26,8 @@ const HELP = `GasCode: printable one-time gas codes for brand-new Pharos wallets
   act --to user2                  activation ladder on a demo wallet (1 wei, x1000 until active)
   fund [20.05]                    Path A: lock PHRS in GasCode's vault, max gas price 1 gwei
   revoke --code-id 0x…
+  challenge                      Step 2 baseline on ChallengeSponsor: B control, C declined, A revert
+  expire-all                     raise minEpoch: refuse every voucher signed so far
   verify                          run every boundary case on Atlantic, write evidence + SUBMISSION_PROOF.md
   e2e                             build, deploy if needed, verify (the one command for reviewers)
   report <txHash>                 who paid: receipts, sender balance and vault at N-1 and N
@@ -79,6 +82,12 @@ async function main(): Promise<void> {
     }
     case 'fund':
       return fundCmd(args);
+    case 'challenge':
+      await challengeCmd();
+      break;
+    case 'expire-all':
+      await expireAllCmd();
+      break;
     case 'revoke':
       await revokeCmd(args);
       return;

@@ -113,7 +113,8 @@ async function snapshot(d: Deployment, people: Who[], codeIds: Hex[]): Promise<u
     block: BigInt(await (await import('../lib/rpc.ts')).rpc<Hex>('eth_blockNumber')).toString(),
     accounts,
     vaults,
-    gascode: { totalReservedWei: (await read<bigint>(abi, d.sponsor, 'totalReserved')).toString(), codes },
+    // No global counter on chain (parallel-friendly policy): the total is the sum of the suite's codes.
+    gascode: { totalReservedWei: codes.reduce((t, c) => t + BigInt((c as { spent?: bigint }).spent ?? 0n), 0n).toString(), codes },
   };
 }
 
@@ -145,8 +146,8 @@ async function tx53(label: string, w: Who, req: Sponsored, d: Deployment): Promi
 }
 
 /** The payerData a sender's voucher yields, signed directly by the issuer (for crafted test vouchers). */
-async function craftVoucher(d: Deployment, sender: Address, codeId: Hex, budgetWei: bigint, maxTx: number, expiry: bigint): Promise<Hex> {
-  return signVoucher({ sender, codeId, budgetWei, maxTx, expiry, target: d.guestBook, selector: SIGN }, CHAIN_ID, d.sponsor, roleKey('issuer'));
+async function craftVoucher(d: Deployment, sender: Address, codeId: Hex, budgetWei: bigint, maxTx: number, epoch: bigint = BigInt(d.epoch ?? 1)): Promise<Hex> {
+  return signVoucher({ sender, codeId, budgetWei, maxTx, epoch, target: d.guestBook, selector: SIGN }, CHAIN_ID, d.sponsor, roleKey('issuer'));
 }
 
 /**
@@ -188,6 +189,7 @@ function issueOne(d: Deployment, batch: string, budgetWei: bigint, maxTx: number
     budgetWei: budgetWei.toString(),
     maxTx,
     expiry: Math.floor(Date.now() / 1000) + ttlSeconds,
+    epoch: d.epoch ?? 1,
     target: d.guestBook,
     selector: SIGN,
     failedAttempts: 0,
@@ -218,8 +220,9 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
   const codeR = issueOne(d, batch, 2_000_000_000_000_000n, 10, 86400); // V2 revoked
   const codeU = issueOne(d, batch, 2_000_000_000_000_000n, 10, 86400); // ON: the brand-new wallet
   const codeIds = [codeA, codeB, codeT, codeE, codeR, codeU].map((c) => c.rec.codeId);
-  const { user: u1 } = getOrCreateUser('user1');
-  const U: Who = { label: 'user1', key: u1.privateKey, address: u1.address };
+  const userLabel = typeof args.user === 'string' ? args.user : 'user1'; // a fresh label per deployment, max 3 demo wallets
+  const { user: u1 } = getOrCreateUser(userLabel);
+  const U: Who = { label: userLabel, key: u1.privateKey, address: u1.address };
 
   const people = [owner, A, B, C, U];
   const snapshotBefore = await snapshot(d, people, codeIds);
@@ -266,7 +269,7 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
     steps.push(await directWillPay('A first uses its code (binds it to A)', A, d, rA.payerData));
     steps.push(await directWillPay("C sends A's voucher as its own payerData", C, d, rA.payerData));
     steps.push(await directWillPay("C calls willPay with A's exact context (ctx.sender = A)", C, d, rA.payerData, { ctxSender: A.address }));
-    const cOnA = await craftVoucher(d, C.address, codeA.rec.codeId, 2_000_000_000_000_000n, 10, BigInt(codeA.rec.expiry));
+    const cOnA = await craftVoucher(d, C.address, codeA.rec.codeId, 2_000_000_000_000_000n, 10);
     steps.push(await directWillPay("C with an issuer-signed voucher for A's (already bound) code", C, d, cOnA));
     if (pathA) steps.push(await tx53("C -> GasCode payer with A's voucher (real 0x53)", C, { payer: d.sponsor, ...buildCall('sign:1', d.guestBook), payerData: rA.payerData }, d));
     const abi = sponsorAbi();
@@ -323,8 +326,8 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
   // ---------------------------------------------------------------- V2: expired, revoked
   {
     const steps: Step[] = [];
-    const expired = await craftVoucher(d, A.address, newCodeId(), 2_000_000_000_000_000n, 10, BigInt(Math.floor(Date.now() / 1000) - 60));
-    steps.push(await directWillPay('A with a voucher that expired 60 s ago', A, d, expired));
+    const expired = await craftVoucher(d, A.address, newCodeId(), 2_000_000_000_000_000n, 10, 0n);
+    steps.push(await directWillPay('A with a voucher from an expired epoch (0 < minEpoch 1)', A, d, expired));
     const rR = await redeem(cfg, codeR.code, A.address);
     log('  · owner revokes a code');
     const rev = await sendTx(owner.key, { to: d.sponsor, data: encodeFunctionData({ abi: sponsorAbi(), functionName: 'revoke', args: [codeR.rec.codeId] }) });
@@ -409,7 +412,7 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
     } finally {
       server.close();
     }
-    saveVoucher('user1', r);
+    saveVoucher(userLabel, r);
     steps.push({ label: 'redeem code at the local server (activation drip ladder)', kind: 'offchain', detail: { activatedBefore: r.activatedBefore, activated: r.activated, drip: r.drip } });
     const pre = await gascodePreflight(d.sponsor, U.address, 0n, 200_000n, { payer: d.sponsor, ...buildCall('sign:7', d.guestBook), payerData: r.payerData });
     steps.push({ label: 'GasCode preflight for the new wallet', kind: 'read', detail: pre });

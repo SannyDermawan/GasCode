@@ -10,12 +10,12 @@ const vector: Voucher = {
   codeId: '0x000000000000000000000000000000000000000000000000000000000000c0de',
   budgetWei: 2_000_000_000_000_000n,
   maxTx: 10,
-  expiry: 1_900_000_000n,
+  epoch: 1_900_000_000n,
   target: '0x2222222222222222222222222222222222222222',
   selector: '0xe5c19b2d',
 };
 const SPONSOR = '0x00000000000000000000000000000000000c0dE5';
-export const VECTOR_DIGEST: Hex = '0x98a707bf2cc1d99de01c5911b7fcec5bc4edc086b4433fa09e2dbed13f03b995';
+export const VECTOR_DIGEST: Hex = '0x21d62e35c6eb37adb9b906847d6364aae7b37a18623eaf57638f542f139ecd6b';
 
 test('voucher digest matches the Solidity contract (cross-check vector)', () => {
   assert.equal(voucherDigest(vector, 688690, SPONSOR), VECTOR_DIGEST);
@@ -29,7 +29,7 @@ test('signed payerData is 125 bytes, unpacks, and recovers the issuer', async ()
   assert.equal(u.codeId, vector.codeId);
   assert.equal(u.budgetWei, vector.budgetWei);
   assert.equal(u.maxTx, vector.maxTx);
-  assert.equal(u.expiry, vector.expiry);
+  assert.equal(u.epoch, vector.epoch);
   const v = Number(BigInt(slice(pd, 124, 125)));
   assert.ok(v === 27 || v === 28);
   const signer = await recoverAddress({

@@ -14,7 +14,7 @@ abstract contract Base is Test {
     uint256 internal constant OTHER_ISSUER_PK = 0xB0B;
     uint64 internal constant GAS_CAP = 300_000;
     uint128 internal constant FEE_CAP = 2 gwei;
-    uint256 internal constant CAMPAIGN = 1 ether;
+    uint64 internal constant EPOCH = 1;
     uint128 internal constant BUDGET = 0.002 ether; // 2,000,000 gas at 1 gwei
     uint32 internal constant MAX_TX = 10;
 
@@ -39,7 +39,7 @@ abstract contract Base is Test {
         issuer = vm.addr(ISSUER_PK);
         registry = new MockSponsorRegistry();
         book = new GuestBook();
-        sponsor = new GasCodeSponsor(ISponsorRegistry(address(registry)), owner, issuer, GAS_CAP, FEE_CAP, CAMPAIGN);
+        sponsor = new GasCodeSponsor(ISponsorRegistry(address(registry)), owner, issuer, GAS_CAP, FEE_CAP);
         vm.prank(owner);
         sponsor.setAllowed(address(book), SIGN, true);
     }
@@ -52,17 +52,17 @@ abstract contract Base is Test {
         bytes32 codeId,
         uint128 budget,
         uint32 maxTx,
-        uint64 expiry,
+        uint64 epoch,
         address target,
         bytes4 selector
     ) internal view returns (bytes memory) {
-        bytes32 digest = sponsor.voucherDigest(sender, codeId, budget, maxTx, expiry, target, selector);
+        bytes32 digest = sponsor.voucherDigest(sender, codeId, budget, maxTx, epoch, target, selector);
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(pk, digest);
-        return abi.encodePacked(codeId, budget, maxTx, expiry, r, s, v);
+        return abi.encodePacked(codeId, budget, maxTx, epoch, r, s, v);
     }
 
     function _voucher(address sender, bytes32 codeId) internal view returns (bytes memory) {
-        return _payerData(ISSUER_PK, sender, codeId, BUDGET, MAX_TX, uint64(block.timestamp + 7 days), address(book), SIGN);
+        return _payerData(ISSUER_PK, sender, codeId, BUDGET, MAX_TX, EPOCH, address(book), SIGN);
     }
 
     function _ctx(address sender, address to, uint256 value, bytes memory data, uint64 gasLimit, uint256 maxFee, bytes memory pd)

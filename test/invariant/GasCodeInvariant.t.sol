@@ -24,6 +24,7 @@ contract Handler is Test {
     uint256 public acceptedWithStaleIssuer;
     uint256 public acceptedForWrongSender;
     uint256 public accepted;
+    uint256 public reservedTotal;
     uint256 public refused;
 
     constructor(GasCodeSponsor sponsor_, GuestBook book_, address owner_) {
@@ -38,14 +39,14 @@ contract Handler is Test {
         return 5;
     }
 
-    function _pd(uint256 issuerIdx, address sender, bytes32 codeId, uint128 budget, uint32 maxTx, uint64 expiry)
+    function _pd(uint256 issuerIdx, address sender, bytes32 codeId, uint128 budget, uint32 maxTx, uint64 epoch)
         internal
         view
         returns (bytes memory)
     {
-        bytes32 d = sponsor.voucherDigest(sender, codeId, budget, maxTx, expiry, address(book), GuestBook.sign.selector);
+        bytes32 d = sponsor.voucherDigest(sender, codeId, budget, maxTx, epoch, address(book), GuestBook.sign.selector);
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(issuerKeys[issuerIdx], d);
-        return abi.encodePacked(codeId, budget, maxTx, expiry, r, s, v);
+        return abi.encodePacked(codeId, budget, maxTx, epoch, r, s, v);
     }
 
     function _ctx(address sender, uint64 gasLimit, uint256 fee, bytes memory pd) internal view returns (PaymentContext memory c) {
@@ -68,7 +69,7 @@ contract Handler is Test {
             codeId,
             uint128(bound(sizes >> 128, 0, 0.003 ether)),
             uint32(bound((sizes >> 96) & 0xffffffff, 0, 8)),
-            uint64(block.timestamp + 1 days)
+            1
         );
         PaymentContext memory ctx = _ctx(
             sender, uint64(bound(sizes & 0xffffffff, 21_000, 400_000)), bound((sizes >> 32) & 0xffffffffffff, 0, 3 gwei), pd
@@ -76,8 +77,8 @@ contract Handler is Test {
         address caller = thirdPartyCall ? users[(who % 4 + 1) % 4] : sender;
         vm.prank(caller, caller);
         bool ok = sponsor.willPay(ctx);
+        if (ok) reservedTotal += uint256(ctx.gasLimit) * ctx.maxFeePerGas;
         _record(ok, issuerIdx, signedFor, sender, caller, codeId);
-        vm.warp(block.timestamp + 13);
     }
 
     function _record(bool ok, uint256 issuerIdx, address signedFor, address sender, address caller, bytes32 codeId) internal {
@@ -106,7 +107,6 @@ contract Handler is Test {
 contract GasCodeInvariantTest is Test {
     GasCodeSponsor internal sponsor;
     Handler internal handler;
-    uint256 internal constant CAMPAIGN = 0.01 ether;
 
     function setUp() public {
         vm.warp(1_800_000_000);
@@ -114,7 +114,7 @@ contract GasCodeInvariantTest is Test {
         MockSponsorRegistry registry = new MockSponsorRegistry();
         GuestBook book = new GuestBook();
         sponsor = new GasCodeSponsor(
-            ISponsorRegistry(address(registry)), owner, vm.addr(0xA11CE), 300_000, 2 gwei, CAMPAIGN
+            ISponsorRegistry(address(registry)), owner, vm.addr(0xA11CE), 300_000, 2 gwei
         );
         vm.prank(owner);
         sponsor.setAllowed(address(book), GuestBook.sign.selector, true);
@@ -122,7 +122,7 @@ contract GasCodeInvariantTest is Test {
         targetContract(address(handler));
     }
 
-    /// Sum of all per-code spending equals the campaign total and never exceeds the campaign budget.
+    /// Every accepted reservation is charged to exactly one code, and no code exceeds its limits.
     function invariant_TotalSpendingWithinBudgets() public view {
         uint256 sum;
         for (uint256 i = 0; i < handler.codeCount(); i++) {
@@ -131,8 +131,7 @@ contract GasCodeInvariantTest is Test {
             assertLe(c.txCount, c.maxTx, "code txCount <= maxTx");
             sum += c.spent;
         }
-        assertEq(sum, sponsor.totalReserved(), "sum of codes == totalReserved");
-        assertLe(sponsor.totalReserved(), CAMPAIGN, "totalReserved <= campaign budget");
+        assertEq(sum, handler.reservedTotal(), "sum of codes == sum of accepted reservations");
     }
 
     /// A code is bound to exactly one address: the first one that used it.

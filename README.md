@@ -30,14 +30,14 @@ a sponsored transaction until it exists in state (`errcode 80004`). GasCode cove
 
 - **Events and hackathons** hand out QR cards; attendees transact without ever buying gas.
 - **dApps** attract new users with a fixed, known gas budget per user.
-- **Campaigns** know their maximum exposure on day one: `codes × budget`, capped again on chain by a
-  campaign ceiling.
+- **Campaigns** know their maximum exposure on day one: `codes × budget`, checked at issue time against a
+  campaign ceiling, and capped on chain by the vault's locked balance.
 
 ## What is in the box
 
 | Part | File | What it does |
 | --- | --- | --- |
-| Policy contract | [`src/GasCodeSponsor.sol`](src/GasCodeSponsor.sol) | `willPay(PaymentContext)` with 17 named refusal reasons, per-code budget and tx limit frozen at first use, first-use binding, campaign ceiling, cooldown, revoke, pause, 2-step owner, vault management, ERC-165 |
+| Policy contract | [`src/GasCodeSponsor.sol`](src/GasCodeSponsor.sol) | `willPay(PaymentContext)` with 15 named refusal reasons, per-code budget and tx limit frozen at first use, first-use binding, epoch expiry, revoke, pause, 2-step owner, vault management, ERC-165. Deterministic and parallel-friendly (see below). Source verified on pharosscan |
 | Demo target | [`src/demo/GuestBook.sol`](src/demo/GuestBook.sol) | `sign(n)` (0 reverts, for B1) and a non-allowlisted `shout(n)` (for A2) |
 | 0x53 library | [`cli/lib/tx53.ts`](cli/lib/tx53.ts) | 14-field envelope, both signing digests, decode; checked against the official proposal test vector |
 | Vouchers | [`cli/lib/voucher.ts`](cli/lib/voucher.ts) | EIP-712 `GasVoucher`, 125-byte packed `payerData`; digest cross-checked against Solidity |
@@ -70,7 +70,7 @@ npm run gascode -- e2e            # deploy (once), run every boundary case, onbo
 Day-to-day use:
 
 ```sh
-npm run gascode -- issue --count 50 --budget 0.002 --max-tx 10 --expiry 7d   # codes → data/batches/*.csv
+npm run gascode -- issue --count 50 --budget 0.002 --max-tx 10 --expiry 7d   # codes → data/batches/*.csv (refuses to exceed --campaign)
 npm run gascode -- serve                                                     # redeem server on :8787
 npm run gascode -- redeem --code 7K3QM-XR9TD --as user1 --server http://127.0.0.1:8787
 npm run gascode -- send --as user1 --payer gascode --call sign:1             # preflight, then 0x53
@@ -99,31 +99,41 @@ as a view, which the CLI uses before broadcasting.
 | 6 | `TargetNotAllowed` | `(target, selector)` on the owner's allowlist |
 | 7, 8 | `GasLimitTooHigh`, `FeeTooHigh` | `gasLimit ≤ cap`, `maxFeePerGas ≤ cap` |
 | 9, 10 | `VoucherMissing`, `VoucherInvalid` | 125-byte voucher, EIP-712 signed by the *current* issuer for this sender, target and selector (low-s, v ∈ {27,28}) |
-| 11 | `VoucherExpired` | `block.timestamp ≤ expiry` |
+| 11 | `VoucherExpired` | voucher `epoch ≥ minEpoch`. The owner raises `minEpoch` (`expire-all`) to cut off a whole generation of codes; the redeem server enforces wall-clock expiry |
 | 12 | `CodeRevoked` | owner revocation |
 | 13 | `CodeBoundElsewhere` | the code is bound to the first sender that used it, forever |
 | 14, 15 | `TxLimitReached`, `CodeBudgetExhausted` | `txCount < maxTx`, `spent + gasLimit × maxFeePerGas ≤ budget`; both frozen at first use |
-| 16 | `CampaignBudgetExhausted` | sum of all reservations ≤ campaign ceiling |
-| 17 | `Cooldown` | optional minimum time between one code's requests |
 
 On acceptance it reserves the worst case `gasLimit × maxFeePerGas` (the registry later settles only
 `gasUsed × effectiveGasPrice`, so the budget is conservative) and emits `Sponsored`. No loops, no external
 calls besides `ecrecover`, two storage slots per code. Nothing in the contract can send PHRS to a user; only
 the owner can move vault funds.
 
-`payerData` = `codeId(32) | budgetWei(16) | maxTx(4) | expiry(8) | r(32) | s(32) | v(1)`. Sender, target and
+**Atlantic rules** (starter kit `SPONSOR_POLICY_NOTES.md`), each backed by a test:
+
+- *Deterministic.* `willPay` reads no `block.timestamp`, `block.number` or `blockhash` and calls no contract, so
+  every node reaches the same decision (`test_DecisionIgnoresBlockTimeAndHeight`). That is why expiry is an
+  owner-controlled epoch rather than a timestamp, and why there is no time-based cooldown.
+- *Parallel-friendly.* The only slots `willPay` writes are the two of the code's own record, and a code belongs
+  to one sender, so different users' sponsored transactions never share a write slot
+  (`test_WillPayWritesOnlyTheCodeRecord`, via `vm.accesses`). There is deliberately no global counter: the
+  campaign ceiling is enforced when codes are issued and by the vault's locked balance.
+- `ctx.sender == msg.sender`, canonical `true`, and no other power granted from `msg.sender`.
+
+`payerData` = `codeId(32) | budgetWei(16) | maxTx(4) | epoch(8) | r(32) | s(32) | v(1)`. Sender, target and
 selector are not repeated: they come from the transaction and are part of the signed digest.
 
 ## Tests
 
 | Suite | Count | What |
 | --- | --- | --- |
-| [`test/GasCodeSponsor.t.sol`](test/GasCodeSponsor.t.sol) | 40 unit | every reason, every owner function, ERC-165 registry probes (mock registry runs the proposal's three STATICCALL probes), vault lifecycle, canonical `true` encoding, digest vector |
-| [`test/GasCodeSponsor.fuzz.t.sol`](test/GasCodeSponsor.fuzz.t.sol) | 9 fuzz × 1000 | exact allowlist, caps, no value, voucher bound to sender, permanent binding, no spending on someone else's behalf, garbage payerData, budget never exceeded, expiry |
-| [`test/invariant/GasCodeInvariant.t.sol`](test/invariant/GasCodeInvariant.t.sol) | 3 invariants × 256 runs × 64 calls | Σ code spending = total ≤ campaign ceiling and each code ≤ its budget and tx limit; one code ↔ one address; no acceptance with a replaced issuer or for a wrong sender |
+| [`test/GasCodeSponsor.t.sol`](test/GasCodeSponsor.t.sol) | 41 unit | every reason, every owner function, determinism, write set, ERC-165 registry probes (mock registry runs the proposal's three STATICCALL probes), vault lifecycle, canonical `true` encoding, digest vector |
+| [`test/GasCodeSponsor.fuzz.t.sol`](test/GasCodeSponsor.fuzz.t.sol) | 9 fuzz × 1000 | exact allowlist, caps, no value, voucher bound to sender, permanent binding, no spending on someone else's behalf, garbage payerData, budget never exceeded, epoch expiry at any block time |
+| [`test/invariant/GasCodeInvariant.t.sol`](test/invariant/GasCodeInvariant.t.sol) | 3 invariants × 256 runs × 64 calls | Σ code spending = Σ accepted reservations and each code ≤ its budget and tx limit; one code ↔ one address; no acceptance with a replaced issuer or for a wrong sender |
 | `cli/**/*.test.ts` | 12 | 0x53 encoding against the official vector, voucher digest = Solidity, codes |
 | `npm run smoke` | 8 checks | anvil end-to-end without 0x53 |
-| `npm run gascode -- e2e` | 11 cases on Atlantic | **11/11 passed** on 9 Dec 2026, see [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md) |
+| `npm run gascode -- e2e` | 11 cases on Atlantic | see [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md) |
+| `npm run gascode -- challenge` | 3 txs on ChallengeSponsor | Step 2 baseline: B control, C declined, A approved-then-reverted |
 
 ## Threat model and design limits
 
@@ -165,11 +175,12 @@ All hashes are in [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md).
 
 - **Path B (no 20 PHRS yet).** The policy runs on chain through direct `willPay` calls. Each one is sent as a
   real 0x53 paid by the permissionless FaucetSponsor, so even the 1-wei onboarding wallet can run GasCode's
-  policy on chain with its own `msg.sender`. Fee attribution uses the FaucetSponsor, the TargetedSponsor
-  (Account B control) and ordinary transactions. Requests naming GasCode as payer are refused at admission
+  policy on chain with its own `msg.sender`. Fee attribution uses the FaucetSponsor and ordinary transactions;
+  the shared Step 2 rules (B control, C declined, A revert) are proven on the organizers' ChallengeSponsor. Requests naming GasCode as payer are refused at admission
   (errcode 165 while the vault has no max gas price, 164 while it is below the water level), which `verify`
   records: nobody is charged.
-- **Path A (vault funded).** `npm run gascode -- fund 20.05`, then `verify` again: the same cases also run as
+- **Path A (vault funded).** Track 1 funding is requested from the organizers (code@pharos.xyz). Then
+  `npm run gascode -- fund <amount>`, then `verify` again: the same cases also run as
   real 0x53 transactions with GasCode as the payer. No contract change.
 
 ## Credits

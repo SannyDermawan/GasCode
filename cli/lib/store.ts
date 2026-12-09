@@ -24,6 +24,7 @@ export interface Deployment {
   issuer: Address;
   txs: Record<string, Hex>;
   deployedAtBlock: string;
+  epoch?: number; // epoch new vouchers are signed for (contract minEpoch); default 1
 }
 
 export const loadDeployment = (): Deployment | undefined => readJson<Deployment | undefined>(DEPLOYMENTS_FILE, undefined);
