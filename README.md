@@ -123,6 +123,7 @@ selector are not repeated: they come from the transaction and are part of the si
 | [`test/invariant/GasCodeInvariant.t.sol`](test/invariant/GasCodeInvariant.t.sol) | 3 invariants × 256 runs × 64 calls | Σ code spending = total ≤ campaign ceiling and each code ≤ its budget and tx limit; one code ↔ one address; no acceptance with a replaced issuer or for a wrong sender |
 | `cli/**/*.test.ts` | 12 | 0x53 encoding against the official vector, voucher digest = Solidity, codes |
 | `npm run smoke` | 8 checks | anvil end-to-end without 0x53 |
+| `npm run gascode -- e2e` | 11 cases on Atlantic | **11/11 passed** on 9 Dec 2026, see [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md) |
 
 ## Threat model and design limits
 
@@ -148,13 +149,17 @@ Verified on Atlantic, see [`docs/RESEARCH.md`](docs/RESEARCH.md):
    policy must check `msg.sender == ctx.sender`.
 3. **A refused request can be included and charged to the sender** (e.g. tx `0x7e0c02b5…f733`: type 0x53,
    status 0, sender paid 31,216 gas), unlike the proposal's "invalid, never included". Only funding failures
-   (`errcode 164` below water level) and unknown senders (`80004`) are refused at admission for free.
+   (`errcode 165 TX_SPONSOR_GASPRICE_TOO_HIGH` for a payer whose vault has no max gas price yet, `164` below
+   the water level) and unknown senders (`80004`) are refused at admission for free.
 4. Activation is `eth_getProof(...).isExist`, a Pharos-specific field.
 5. Water level `W = 1000 × 20,000,000 × maxGasPrice`; at the 1 gwei base fee a contract sponsor needs ≥ 20 PHRS
    locked before the node will even call its `willPay`.
 
-Results of our own runs (activation amount, the 1-wei-sender case, Path A when funded) are in
-[`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md).
+6. **1 wei activates a brand-new account.** The redeem server's drip ladder started at 1 wei and `isExist`
+   flipped to true after the first step (ACT in [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md)). The onboarding
+   wallet ends the whole flow holding exactly that 1 wei: there is nothing worth moving to another wallet.
+
+All hashes are in [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md).
 
 ## Funding paths
 
@@ -162,7 +167,8 @@ Results of our own runs (activation amount, the 1-wei-sender case, Path A when f
   real 0x53 paid by the permissionless FaucetSponsor, so even the 1-wei onboarding wallet can run GasCode's
   policy on chain with its own `msg.sender`. Fee attribution uses the FaucetSponsor, the TargetedSponsor
   (Account B control) and ordinary transactions. Requests naming GasCode as payer are refused at admission
-  (errcode 164), which `verify` records.
+  (errcode 165 while the vault has no max gas price, 164 while it is below the water level), which `verify`
+  records: nobody is charged.
 - **Path A (vault funded).** `npm run gascode -- fund 20.05`, then `verify` again: the same cases also run as
   real 0x53 transactions with GasCode as the payer. No contract change.
 

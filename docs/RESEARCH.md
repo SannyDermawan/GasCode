@@ -82,12 +82,11 @@ submit-ready by the end of 13 December.
 | Claim | Status |
 | --- | --- |
 | Registry ABI: `lock`, `lockFor`, `setMaxGasPrice`, `withdraw`, `claim`, `lockedBalanceOf`, `maxGasPriceOf`, `withdrawalOf`; claim after 256 blocks | `lockedBalanceOf` / `maxGasPriceOf` verified. The rest **unverified** (needs a vault of our own) |
-| Water level `1000 × 20,000,000 × P`, so 20 PHRS at P = 1 gwei; errcodes 164 (below water level) / 165 (gas price too high) | Formula matches the spec. M = 1000 **unverified**. With base fee 1 gwei, P cannot go below 1 gwei, so **a self-funded GasCode vault needs >= 20 PHRS** |
-| Activation = account exists in state; 0x53 from an unknown account gets `errcode 80004` | `isExist` verified. 80004 **unverified** (our ACT test will see it) |
-| 0.001 PHRS activates an account | **unverified**. Our ACT test goes down to 1 wei |
+| Water level `1000 × 20,000,000 × P`, so 20 PHRS at P = 1 gwei; errcodes 164 (below water level) / 165 (gas price too high) | **165 verified** (9 Dec): a 0x53 naming our unfunded GasCode (max gas price 0) is refused at admission with `errcode 165 TX_SPONSOR_GASPRICE_TOO_HIGH`, no tx. Formula matches the spec. M = 1000 **unverified**. With base fee 1 gwei, P cannot go below 1 gwei, so **a self-funded GasCode vault needs >= 20 PHRS** |
+| Activation = account exists in state; 0x53 from an unknown account gets `errcode 80004` | **Verified** (ON case, 9 Dec): `errcode 80004 INVALID_ACCOUNT_ADDRESS`, no tx |
+| 0.001 PHRS activates an account | **Verified and improved: 1 wei activates** a brand-new account (ACT, 9 Dec) |
 | `willPay` caller is `msg.sender == tx.origin == sender` | Matches the spec. On-chain confirmation needs a funded GasCode vault (Path A) |
 | `eth_call` on Atlantic uses base fee 0 unless a legacy `gasPrice` is given | **unverified**; our preflight always passes `gasPrice` anyway |
-| A refused request from a sender that **cannot pay** its own gas | Nobody has tested it. GasCode users hold ~1 wei, so this is exactly our case. We will record what happens |
 
 ## Differences from the PRD
 

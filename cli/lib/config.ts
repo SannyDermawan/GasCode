@@ -39,18 +39,21 @@ function optAddress(v: string | undefined): Address | undefined {
 }
 
 export type Role = 'deployer' | 'issuer' | 'A' | 'B' | 'C';
-const ROLE_ENV: Record<Role, string> = {
-  deployer: 'DEPLOYER_PRIVATE_KEY',
-  issuer: 'ISSUER_PRIVATE_KEY',
-  A: 'ACCOUNT_A_PRIVATE_KEY',
-  B: 'ACCOUNT_B_PRIVATE_KEY',
-  C: 'ACCOUNT_C_PRIVATE_KEY',
+const ROLE_ENV: Record<Role, string[]> = {
+  deployer: ['DEPLOYER_PRIVATE_KEY'],
+  issuer: ['ISSUER_PRIVATE_KEY'],
+  A: ['ACCOUNT_A_PRIVATE_KEY', 'PRIVATE_KEY_A'],
+  B: ['ACCOUNT_B_PRIVATE_KEY', 'PRIVATE_KEY_B'],
+  C: ['ACCOUNT_C_PRIVATE_KEY', 'PRIVATE_KEY_C'],
 };
+
+const envValue = (role: Role): string | undefined =>
+  ROLE_ENV[role].map((n) => process.env[n]?.trim()).find((v) => v);
 
 /** Loads a key from .env. The key itself is never printed, logged or written anywhere else. */
 export function roleKey(role: Role): Hex {
-  const name = ROLE_ENV[role];
-  const raw = process.env[name]?.trim();
+  const name = ROLE_ENV[role][0];
+  const raw = envValue(role);
   if (!raw) throw new Error(`${name} is not set in .env (see .env.example)`);
   const key = (raw.startsWith('0x') ? raw : `0x${raw}`) as Hex;
   if (!isHex(key) || key.length !== 66) throw new Error(`${name} is not a 32-byte hex key`);
@@ -58,7 +61,7 @@ export function roleKey(role: Role): Hex {
 }
 
 export function hasRole(role: Role): boolean {
-  return Boolean(process.env[ROLE_ENV[role]]?.trim());
+  return Boolean(envValue(role));
 }
 
 export function roleAccount(role: Role): PrivateKeyAccount {

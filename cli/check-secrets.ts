@@ -26,14 +26,24 @@ if (existsSync(envPath)) {
     if (m && /KEY|SECRET|PEPPER|MNEMONIC/.test(m[1]) && m[2].length >= 16) secrets.add(m[2].replace(/^0x/i, '').toLowerCase());
   }
 }
+// Secret fields in data/: private keys, the pepper, raw codes and their hashes. codeId and tx hashes are
+// public (they appear in on-chain events), so they are not collected.
+const SECRET_FIELD = /^(privateKey|key|pepper|code|codeHash|issuerKey)$/;
+function collect(node: unknown): void {
+  if (Array.isArray(node)) node.forEach(collect);
+  else if (node && typeof node === 'object')
+    for (const [k, v] of Object.entries(node)) {
+      if (typeof v === 'string' && SECRET_FIELD.test(k) && v.length >= 10) secrets.add(v.replace(/^0x/i, '').toLowerCase());
+      else collect(v);
+    }
+}
 function walk(dir: string): void {
   if (!existsSync(dir)) return;
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
-    else for (const m of readFileSync(p, 'utf8').matchAll(/0x([0-9a-fA-F]{64})\b|\b([0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5})\b/g)) {
-      if (/privateKey|pepper|"code"/i.test(readFileSync(p, 'utf8'))) secrets.add((m[1] ?? m[2]).toLowerCase());
-    }
+    else if (name.endsWith('.json')) collect(JSON.parse(readFileSync(p, 'utf8')));
+    else for (const m of readFileSync(p, 'utf8').matchAll(/([0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5})/g)) secrets.add(m[1].toLowerCase());
   }
 }
 walk(DATA_DIR);

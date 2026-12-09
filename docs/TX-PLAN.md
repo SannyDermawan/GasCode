@@ -43,13 +43,13 @@ policy on chain with the real `msg.sender` without spending committee quota or t
 | V-18 | B1 | A | Faucet | `GuestBook.sign(0)` | status 0, vault pays, A pays 0 |
 | V-19 | B2 | A | Faucet | `GuestBook.sign(2)` | vault pays |
 | V-20 | B2 | A | self | ordinary tx calling willPay directly | A pays its own gas, `Sponsored` |
-| V-21 | B2 | A | GasCode | `GuestBook.sign(3)` | refused at admission (errcode 164, below water level): no tx, no charge |
+| V-21 | B2 | A | GasCode | `GuestBook.sign(3)` | refused at admission: no tx, no charge (observed: errcode 165, the vault has no max gas price yet) |
 | V-22 | B2 | A | Faucet | `GuestBook.sign(4)` with gasLimit 15,000,000 | refused by the Faucet's willPay; included with status 0 and charged to A (documented behaviour), or refused at admission |
 | V-23 | ON | user1 | Faucet | `GuestBook.sign(7)` before activation | refused at admission (errcode 80004): no tx |
 | V-24.. | ACT | deployer | self | activation drip to user1: 1 wei, then ×1000 only if still inactive (max 0.001 PHRS) | `isExist` becomes true; smallest amount recorded |
 | V-25 | ON | user1 | Faucet | direct willPay with user1's voucher | `CodeBound`, `Sponsored` from a 1-wei wallet |
 | V-26 | ON | user1 | Faucet | `GuestBook.sign(7)` | success, user1 pays 0, balance stays = drip |
-| V-27 | ON | user1 | GasCode | `GuestBook.sign(8)` | refused at admission (errcode 164) in Path B; success in Path A |
+| V-27 | ON | user1 | GasCode | `GuestBook.sign(8)` | refused at admission in Path B (observed: errcode 165); success in Path A |
 
 Estimated cost: committee accounts A/B/C use only Faucet allowance except V-20 (A, ~0.0001 PHRS) and V-22
 (A, ~0.00003 PHRS if included). Deployer: S1-S3 ~0.0026 PHRS, V-11 ~0.00005, drips ≤ 0.001 PHRS.
@@ -67,7 +67,8 @@ Estimated cost: committee accounts A/B/C use only Faucet allowance except V-20 (
 
 - No extra wallets beyond `user1` (onboarding) and, only if the onboarding run must be repeated, `user2`/`user3`.
 - No transaction against other participants' contracts or payers. No load or concurrency spam.
-- An open question we will test once, with user1 after the ON flow, only if it costs nothing extra: what Atlantic
-  does with an over-allowance (refused) 0x53 from a sender whose balance (1 wei) cannot pay its own gas. If the
-  result looks like a protocol discrepancy, it is reported to the owner and the private Pharos channel first,
-  not published.
+
+## 5. Status
+
+S1-S3 and V-2..V-27 were sent on 9 Dec 2026 by `npm run gascode -- e2e` (V-1 skipped: no reference app address
+yet). Every hash is in SUBMISSION_PROOF.md. One demo wallet (`user1`) was created. The ACT ladder needed one step (1 wei).

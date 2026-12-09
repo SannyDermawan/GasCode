@@ -75,7 +75,7 @@ export function writeProof(ev: Evidence): void {
   L.push('');
   L.push('- **Accepted sponsorship** (FaucetSponsor, TargetedSponsor, and GasCode in Path A): the sender pays nothing, the payer vault pays `gasUsed × price`, even when the body reverts (B1).');
   L.push('- **Direct `willPay` calls** are ordinary calls: whoever sends them pays the gas (self-paid in B2) or, when wrapped in a FaucetSponsor 0x53, the FaucetSponsor pays. GasCode records the reservation and emits `Sponsored`, or emits `Rejected(reason)` and writes nothing.');
-  L.push('- **Refused at admission** (no hash): the node rejected the request before inclusion, so nobody paid. This is what happens when GasCode\'s vault is below the water level (errcode 164) or when the sender is not activated (errcode 80004).');
+  L.push('- **Refused at admission** (no hash): the node rejected the request before inclusion, so nobody paid. This is what happens when GasCode\'s vault has no max gas price yet (errcode 165) or is below the water level (errcode 164), and when the sender is not activated (errcode 80004).');
   L.push('- **Refused but included** (status 0, `willPay` returned false): the sender paid. Atlantic includes such requests although the proposal text says they are invalid; GasCode\'s CLI therefore runs `preflight` and does not broadcast a predicted refusal unless `--force`.');
   L.push('');
   L.push('## Snapshots');
