@@ -1,0 +1,19 @@
+# secrets and local state: never commit
+.env
+.env.*
+!.env.example
+data/
+*.key
+*.pem
+
+# build output
+out/
+cache/
+node_modules/
+broadcast/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

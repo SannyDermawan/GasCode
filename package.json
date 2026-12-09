@@ -1,0 +1,18 @@
+{
+  "name": "gascode",
+  "version": "0.1.0",
+  "description": "Printable one-time gas codes that turn a brand-new, zero-balance wallet into a gasless Pharos user, with a hard per-code gas budget enforced on-chain by a willPay policy.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "gascode": "node cli/index.ts",
+    "test": "forge test && node --test \"cli/**/*.test.ts\"",
+    "test:ts": "node --test \"cli/**/*.test.ts\"",
+    "check-secrets": "node cli/check-secrets.ts"
+  },
+  "dependencies": {
+    "viem": "2.21.54"
+  }
+}
