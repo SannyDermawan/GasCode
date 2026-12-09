@@ -6,12 +6,15 @@ import { getAddress, isHex, type Address, type Hex } from 'viem';
 import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const DATA_DIR = join(ROOT, 'data'); // gitignored: code hashes, issued codes, generated user keys
-export const EVIDENCE_DIR = join(ROOT, 'evidence');
-export const DEPLOYMENTS_FILE = join(ROOT, 'deployments', 'atlantic.json');
-
 const envFile = join(ROOT, '.env');
-if (existsSync(envFile)) process.loadEnvFile(envFile);
+if (existsSync(envFile) && !process.env.GASCODE_NO_DOTENV) process.loadEnvFile(envFile);
+
+// GASCODE_STATE_DIR redirects all local state (used by the anvil smoke test so it never touches the real files).
+const STATE = process.env.GASCODE_STATE_DIR?.trim();
+export const DATA_DIR = STATE ? join(STATE, 'data') : join(ROOT, 'data'); // gitignored: code hashes, codes, demo keys
+export const EVIDENCE_DIR = STATE ? join(STATE, 'evidence') : join(ROOT, 'evidence');
+export const DEPLOYMENTS_FILE = STATE ? join(STATE, 'deployments.json') : join(ROOT, 'deployments', 'atlantic.json');
+export const PROOF_FILE = STATE ? join(STATE, 'SUBMISSION_PROOF.md') : join(ROOT, 'SUBMISSION_PROOF.md');
 
 export const CHAIN_ID = 688689;
 export const EXPLORER = 'https://atlantic.pharosscan.xyz';

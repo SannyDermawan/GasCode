@@ -3,17 +3,17 @@
 import { createPublicClient, custom, type Address, type Hex } from 'viem';
 import { RPC_URL } from './config.ts';
 
-const MIN_INTERVAL_MS = Number(process.env.RPC_MIN_INTERVAL_MS ?? 350); // ~1.4 req/s at most
+const MIN_INTERVAL_MS = Number(process.env.RPC_MIN_INTERVAL_MS ?? 700); // <= ~430 requests per 5 minutes (limit 500)
 let last = 0;
 let id = 0;
 
 export class RpcError extends Error {
-  constructor(
-    message: string,
-    readonly code: number | undefined,
-    readonly data: unknown,
-  ) {
+  readonly code: number | undefined;
+  readonly data: unknown;
+  constructor(message: string, code: number | undefined, data: unknown) {
     super(message);
+    this.code = code;
+    this.data = data;
   }
 }
 
@@ -60,7 +60,9 @@ export interface ProofAccount {
 /** Pharos-specific: eth_getProof returns `isExist`, which is the activation flag. */
 export async function isActivated(addr: Address, block: Hex | 'latest' = 'latest'): Promise<boolean> {
   const p = await rpc<ProofAccount>('eth_getProof', [addr, [], block]);
-  return p.isExist === true;
+  if (typeof p.isExist === 'boolean') return p.isExist;
+  // Non-Pharos node (e.g. a local anvil): fall back to "has balance or nonce".
+  return BigInt(p.balance) > 0n || BigInt(p.nonce) > 0n;
 }
 
 export async function balanceAt(addr: Address, block: bigint | 'latest' = 'latest'): Promise<bigint> {
