@@ -78,3 +78,4 @@ Estimated cost: committee accounts A/B/C use only Faucet allowance except V-20 (
 - **v2, 9 Dec 2026:** S1-S3 again for GasCodeSponsor v2 and GuestBook v2 (deploy, `setAllowed`), then V-2..V-27 again
   with demo wallet `user2` (`verify --user user2`). Two demo wallets used of three.
 - One additional diagnostic 0x53 from `user1` after the v1 run (not part of the suite, not repeated).
+- **Funding prep, 9 Dec 2026:** `setVaultMaxGasPrice(2 gwei)` on GasCodeSponsor v2 (tx `0x0143d172d7cda24b613a243d3a0184b67e725e1e6f4a1b50e00019db19216423`), so the organizers can `lockFor` it. Water level at 2 gwei: 40 PHRS.
