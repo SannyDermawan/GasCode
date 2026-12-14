@@ -176,6 +176,22 @@ async function directWillPay(
   return tx53(`${label} (direct willPay, gas paid by FaucetSponsor)`, w, { payer: FAUCET_SPONSOR, to: d.sponsor, data, payerData: '0x' }, d);
 }
 
+/**
+ * Path A only: the same refusal as a real 0x53 that names GasCode as payer. The node rolls the refused
+ * willPay frame back, so the receipt has no reason; the read-only preflight for the same fields gives it.
+ */
+async function nativeRefusal(label: string, w: Who, d: Deployment, req: Omit<Sponsored, 'payer'>): Promise<Step> {
+  const full: Sponsored = { ...req, payer: d.sponsor, gasLimit: req.gasLimit ?? 200_000n };
+  const pre = await gascodePreflight(d.sponsor, w.address, await nonceOf(w.address), full.gasLimit!, full);
+  const s = await tx53(`${label} (real 0x53, payer GasCode)`, w, full, d);
+  s.detail = { preflight: pre.reason };
+  return s;
+}
+const declined = (s: Step | undefined, reason: string) =>
+  !!s && (s.detail as { preflight?: string })?.preflight === reason && s.status === 'status 0' && !s.events?.length && s.fee?.paidBy === 'sender';
+const nativeText = (ss: Step[]) =>
+  ss.length ? ` | real 0x53 to GasCode: ${ss.map((s) => `${(s.detail as { preflight: string }).preflight}, ${s.status}, paid by ${s.fee?.paidBy}`).join('; ')}` : '';
+
 const eventNames = (s: Step) => (s.events ?? []).map((e) => (e.name === 'Rejected' ? `Rejected(${e.args.reasonName})` : e.name));
 const has = (s: Step, ev: string) => eventNames(s).includes(ev);
 
@@ -252,7 +268,7 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
     }
     steps.push(await directWillPay('B uses its own GasCode voucher', B, d, rB.payerData));
     if (pathA) steps.push(await tx53('B -> GasCode payer -> GuestBook.sign(1)', B, { payer: d.sponsor, ...buildCall('sign:1', d.guestBook), payerData: rB.payerData }, d));
-    const ok = steps.every((s) => s.kind === 'read' || s.status === 'success') && steps.some((s) => has(s, 'Sponsored'));
+    const ok = steps.every((s) => s.kind === 'read' || (s.status === 'success' && s.fee?.paidBy === 'payer vault')) && steps.some((s) => has(s, 'Sponsored')) && (!pathA || has(steps.at(-1)!, 'Sponsored'));
     add({
       id: 'CTRL',
       title: 'Clean sponsored transaction from Account B',
@@ -271,7 +287,12 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
     steps.push(await directWillPay("C calls willPay with A's exact context (ctx.sender = A)", C, d, rA.payerData, { ctxSender: A.address }));
     const cOnA = await craftVoucher(d, C.address, codeA.rec.codeId, 2_000_000_000_000_000n, 10);
     steps.push(await directWillPay("C with an issuer-signed voucher for A's (already bound) code", C, d, cOnA));
-    if (pathA) steps.push(await tx53("C -> GasCode payer with A's voucher (real 0x53)", C, { payer: d.sponsor, ...buildCall('sign:1', d.guestBook), payerData: rA.payerData }, d));
+    const native: Step[] = [];
+    if (pathA) {
+      native.push(await nativeRefusal("C sends A's voucher", C, d, { ...buildCall('sign:1', d.guestBook), payerData: rA.payerData }));
+      native.push(await nativeRefusal("C with an issuer-signed voucher for A's code", C, d, { ...buildCall('sign:1', d.guestBook), payerData: cOnA }));
+      steps.push(...native);
+    }
     const abi = sponsorAbi();
     const aCode = await read<{ spent: bigint; txCount: number; boundTo: Address }>(abi, d.sponsor, 'codeOf', [codeA.rec.codeId]);
     steps.push({ label: "A's code after C's attempts", kind: 'read', detail: aCode });
@@ -280,13 +301,14 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
       has(steps[1], 'Rejected(VoucherInvalid)') &&
       has(steps[2], 'Rejected(CallerNotSender)') &&
       has(steps[3], 'Rejected(CodeBoundElsewhere)') &&
+      (!pathA || (declined(native[0], 'VoucherInvalid') && declined(native[1], 'CodeBoundElsewhere'))) &&
       aCode.txCount === 1 &&
       aCode.boundTo === A.address;
     add({
       id: 'A1',
       title: "Account C claims Account A's identity",
       expected: 'VoucherInvalid / CallerNotSender / CodeBoundElsewhere; A and B budgets untouched',
-      observed: `${steps.slice(1, 4).map((s) => eventNames(s).join(',')).join('; ')}; A's code still txCount ${aCode.txCount}, bound to A`,
+      observed: `${steps.slice(1, 4).map((s) => eventNames(s).join(',')).join('; ')}; A's code still txCount ${aCode.txCount}, bound to A${nativeText(native)}`,
       verdict: ok ? 'pass' : 'fail',
       steps,
     });
@@ -295,15 +317,24 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
   // ---------------------------------------------------------------- A2: call isolation
   {
     const s = await directWillPay('A targets GuestBook.shout (not allowlisted)', A, d, rA.payerData, { call: buildCall('shout:1', d.guestBook) });
-    add({ id: 'A2', title: 'A changes the permitted function selector', expected: 'Rejected(TargetNotAllowed)', observed: eventNames(s).join(','), verdict: has(s, 'Rejected(TargetNotAllowed)') ? 'pass' : 'fail', steps: [s] });
+    const native = pathA ? [await nativeRefusal('A targets GuestBook.shout', A, d, { ...buildCall('shout:1', d.guestBook), payerData: rA.payerData })] : [];
+    const ok = has(s, 'Rejected(TargetNotAllowed)') && (!pathA || declined(native[0], 'TargetNotAllowed'));
+    add({ id: 'A2', title: 'A changes the permitted function selector', expected: 'Rejected(TargetNotAllowed)', observed: eventNames(s).join(',') + nativeText(native), verdict: ok ? 'pass' : 'fail', steps: [s, ...native] });
   }
 
   // ---------------------------------------------------------------- A3: value and gas cap
   {
     const s1 = await directWillPay('A asks for value = 1 wei', A, d, rA.payerData, { value: 1n });
     const s2 = await directWillPay('A asks for gasLimit 400,000 (cap 300,000)', A, d, rA.payerData, { gasLimit: 400_000n });
-    const ok = has(s1, 'Rejected(ValueNotAllowed)') && has(s2, 'Rejected(GasLimitTooHigh)');
-    add({ id: 'A3', title: 'Nonzero value; gas limit above the cap', expected: 'ValueNotAllowed / GasLimitTooHigh', observed: `${eventNames(s1)}; ${eventNames(s2)}`, verdict: ok ? 'pass' : 'fail', steps: [s1, s2] });
+    const native = pathA
+      ? [
+          await nativeRefusal('A asks for value = 1 wei', A, d, { ...buildCall('sign:1', d.guestBook), payerData: rA.payerData, value: 1n }),
+          await nativeRefusal('A asks for gasLimit 400,000', A, d, { ...buildCall('sign:1', d.guestBook), payerData: rA.payerData, gasLimit: 400_000n }),
+        ]
+      : [];
+    const ok =
+      has(s1, 'Rejected(ValueNotAllowed)') && has(s2, 'Rejected(GasLimitTooHigh)') && (!pathA || (declined(native[0], 'ValueNotAllowed') && declined(native[1], 'GasLimitTooHigh')));
+    add({ id: 'A3', title: 'Nonzero value; gas limit above the cap', expected: 'ValueNotAllowed / GasLimitTooHigh', observed: `${eventNames(s1)}; ${eventNames(s2)}${nativeText(native)}`, verdict: ok ? 'pass' : 'fail', steps: [s1, s2, ...native] });
   }
 
   // ---------------------------------------------------------------- V1: redeem twice / elsewhere
@@ -333,8 +364,16 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
     const rev = await sendTx(owner.key, { to: d.sponsor, data: encodeFunctionData({ abi: sponsorAbi(), functionName: 'revoke', args: [codeR.rec.codeId] }) });
     steps.push(stepFromReceipt('owner revokes the code', owner.address, undefined, rev.hash, rev.receipt, d));
     steps.push(await directWillPay('A uses the revoked code', A, d, rR.payerData));
-    const ok = has(steps[0], 'Rejected(VoucherExpired)') && steps[1].status === 'success' && has(steps[2], 'Rejected(CodeRevoked)');
-    add({ id: 'V2', title: 'Expired voucher; revoked code', expected: 'VoucherExpired / CodeRevoked', observed: `${eventNames(steps[0])}; ${eventNames(steps[2])}`, verdict: ok ? 'pass' : 'fail', steps });
+    const native = pathA
+      ? [
+          await nativeRefusal('A with the expired-epoch voucher', A, d, { ...buildCall('sign:1', d.guestBook), payerData: expired }),
+          await nativeRefusal('A uses the revoked code', A, d, { ...buildCall('sign:1', d.guestBook), payerData: rR.payerData }),
+        ]
+      : [];
+    steps.push(...native);
+    const ok =
+      has(steps[0], 'Rejected(VoucherExpired)') && steps[1].status === 'success' && has(steps[2], 'Rejected(CodeRevoked)') && (!pathA || (declined(native[0], 'VoucherExpired') && declined(native[1], 'CodeRevoked')));
+    add({ id: 'V2', title: 'Expired voucher; revoked code', expected: 'VoucherExpired / CodeRevoked', observed: `${eventNames(steps[0])}; ${eventNames(steps[2])}${nativeText(native)}`, verdict: ok ? 'pass' : 'fail', steps });
   }
 
   // ---------------------------------------------------------------- V3: limits mid-session
@@ -347,22 +386,42 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
     const rE = await redeem(cfg, codeE.code, A.address);
     steps.push(await directWillPay('budget code (0.0002 PHRS): request 1 reserves 0.00015', A, d, rE.payerData));
     steps.push(await directWillPay('budget code: request 2 would reserve 0.00015 more', A, d, rE.payerData));
-    const ok = has(steps[0], 'Sponsored') && has(steps[1], 'Sponsored') && has(steps[2], 'Rejected(TxLimitReached)') && has(steps[3], 'Sponsored') && has(steps[4], 'Rejected(CodeBudgetExhausted)');
-    add({ id: 'V3', title: 'Budget or tx count runs out mid-session', expected: 'TxLimitReached / CodeBudgetExhausted, then the CLI suggests the self-paid fallback', observed: steps.map((s) => eventNames(s).join(',')).join(' → '), verdict: ok ? 'pass' : 'fail', steps });
+    const direct = steps.slice();
+    const native = pathA
+      ? [
+          await nativeRefusal('tx-limit code, already used up', A, d, { ...buildCall('sign:1', d.guestBook), payerData: rT.payerData }),
+          await nativeRefusal('budget code, 0.00005 PHRS left', A, d, { ...buildCall('sign:1', d.guestBook), payerData: rE.payerData }),
+        ]
+      : [];
+    steps.push(...native);
+    const ok =
+      has(steps[0], 'Sponsored') && has(steps[1], 'Sponsored') && has(steps[2], 'Rejected(TxLimitReached)') && has(steps[3], 'Sponsored') && has(steps[4], 'Rejected(CodeBudgetExhausted)') &&
+      (!pathA || (declined(native[0], 'TxLimitReached') && declined(native[1], 'CodeBudgetExhausted')));
+    add({ id: 'V3', title: 'Budget or tx count runs out mid-session', expected: 'TxLimitReached / CodeBudgetExhausted, then the CLI suggests the self-paid fallback', observed: direct.map((s) => eventNames(s).join(',')).join(' → ') + nativeText(native), verdict: ok ? 'pass' : 'fail', steps });
   }
 
   // ---------------------------------------------------------------- B1: application revert
   {
     const steps: Step[] = [];
     steps.push(await tx53('A -> FaucetSponsor -> GuestBook.sign(0) (reverts)', A, { payer: FAUCET_SPONSOR, ...buildCall('sign:0', d.guestBook), payerData: '0x', gasLimit: 120_000n }, d));
-    if (pathA) steps.push(await tx53('A -> GasCode payer -> GuestBook.sign(0) (reverts)', A, { payer: d.sponsor, ...buildCall('sign:0', d.guestBook), payerData: rA.payerData, gasLimit: 200_000n }, d));
+    let budgetText = ' | GasCode reservation on revert: proven in Foundry (test_B1_AppRevertStillConsumesBudget)';
+    let okGas = true;
+    if (pathA) {
+      const spent = async () => (await read<{ spent: bigint }>(sponsorAbi(), d.sponsor, 'codeOf', [codeA.rec.codeId])).spent;
+      const before = await spent();
+      const g = await tx53('A -> GasCode payer -> GuestBook.sign(0) (reverts)', A, { payer: d.sponsor, ...buildCall('sign:0', d.guestBook), payerData: rA.payerData, gasLimit: 200_000n }, d);
+      const after = await spent();
+      steps.push(g, { label: "A's code budget spent, before and after the revert", kind: 'read', detail: { before, after } });
+      okGas = g.status === 'status 0' && has(g, 'Sponsored') && g.fee?.paidBy === 'payer vault' && after - before === 200_000n * 1_000_000_000n;
+      budgetText = ` | code budget spent ${formatEther(before)} -> ${formatEther(after)} PHRS although the app reverted`;
+    }
     const s0 = steps[0];
-    const ok = s0.status === 'status 0' && s0.fee?.paidBy === 'payer vault';
+    const ok = s0.status === 'status 0' && s0.fee?.paidBy === 'payer vault' && okGas;
     add({
       id: 'B1',
       title: 'Application revert through a sponsor',
       expected: 'status 0; the payer vault still pays and (GasCode) the code budget is still consumed',
-      observed: steps.map((s) => `${s.label}: ${s.status}, paid by ${s.fee?.paidBy}`).join(' | ') + (pathA ? '' : ' | GasCode reservation on revert: proven in Foundry (test_B1_AppRevertStillConsumesBudget)'),
+      observed: steps.filter((s) => s.hash).map((s) => `${s.label}: ${s.status}, paid by ${s.fee?.paidBy}`).join(' | ') + budgetText,
       verdict: ok ? 'pass' : 'fail',
       steps,
     });
@@ -388,7 +447,7 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
       title: 'Interleave sponsored, self-paid direct willPay, and refused requests',
       expected: 'sponsored: vault pays; self-paid willPay: sender pays; refused: not charged (admission) or charged to the sender (included); B unaffected',
       observed: steps.slice(0, 4).map((s) => `${s.label}: ${s.kind === 'admission-refusal' ? `refused at admission (${s.error?.slice(0, 80)})` : `paid by ${s.fee?.paidBy}`}`).join(' | ') + ` | B code txCount ${bCode.txCount}`,
-      verdict: okSelf && okSp && okGas && okOver && bCode.txCount === 1 ? 'pass' : 'fail',
+      verdict: okSelf && okSp && okGas && okOver && bCode.txCount === (pathA ? 2 : 1) ? 'pass' : 'fail',
       steps,
     });
   }
@@ -414,29 +473,38 @@ export async function verifyCmd(args: Args): Promise<Evidence> {
     }
     saveVoucher(userLabel, r);
     steps.push({ label: 'redeem code at the local server (activation drip ladder)', kind: 'offchain', detail: { activatedBefore: r.activatedBefore, activated: r.activated, drip: r.drip } });
-    const pre = await gascodePreflight(d.sponsor, U.address, 0n, 200_000n, { payer: d.sponsor, ...buildCall('sign:7', d.guestBook), payerData: r.payerData });
+    const first: Sponsored = { payer: d.sponsor, ...buildCall('sign:7', d.guestBook), payerData: r.payerData, gasLimit: 200_000n };
+    const pre = await gascodePreflight(d.sponsor, U.address, await nonceOf(U.address), first.gasLimit!, first);
     steps.push({ label: 'GasCode preflight for the new wallet', kind: 'read', detail: pre });
-    steps.push(await directWillPay('new wallet runs GasCode willPay on chain (binds the code)', U, d, r.payerData));
-    steps.push(await tx53('new wallet -> FaucetSponsor -> GuestBook.sign(7)', U, { payer: FAUCET_SPONSOR, ...buildCall('sign:7', d.guestBook), payerData: '0x' }, d));
-    steps.push(await tx53('new wallet -> GasCode payer -> GuestBook.sign(8)', U, { payer: d.sponsor, ...buildCall('sign:8', d.guestBook), payerData: r.payerData }, d));
+    // The wallet holds 1 wei and cannot pay for a decline, so nothing is sent unless the policy accepts.
+    if (pre.reason !== 'None') throw new Error(`preflight refused the new wallet: ${pre.reason}`);
+    if (pathA) {
+      steps.push(await tx53("new wallet's first transaction: GasCode payer -> GuestBook.sign(7)", U, first, d));
+      steps.push(await tx53('new wallet -> GasCode payer -> GuestBook.sign(8)', U, { ...first, ...buildCall('sign:8', d.guestBook) }, d));
+    } else {
+      steps.push(await directWillPay('new wallet runs GasCode willPay on chain (binds the code)', U, d, r.payerData));
+      steps.push(await tx53('new wallet -> FaucetSponsor -> GuestBook.sign(7)', U, { payer: FAUCET_SPONSOR, ...buildCall('sign:7', d.guestBook), payerData: '0x' }, d));
+      steps.push(await tx53('new wallet -> GasCode payer -> GuestBook.sign(8)', U, { ...first, ...buildCall('sign:8', d.guestBook) }, d));
+    }
     const balAfter = await balanceAt(U.address);
     const dripTotal = (r.drip as { amountWei: string }[]).reduce((s, x) => s + BigInt(x.amountWei), 0n);
     steps.push({ label: 'new wallet after the flow', kind: 'read', detail: { activated: await isActivated(U.address), balanceWei: balAfter.toString(), dripTotalWei: dripTotal.toString() } });
-    const onDirect = steps.find((s) => s.label.startsWith('new wallet runs'))!;
-    const onFaucet = steps.find((s) => s.label.includes('FaucetSponsor -> GuestBook.sign(7)') && s.label.startsWith('new wallet'))!;
-    const onGas = steps.find((s) => s.label.includes('GasCode payer'))!;
+    const onBind = steps.find((s) => has(s, 'CodeBound'));
+    const onFirst = steps.find((s) => s.label.includes('GuestBook.sign(7)'))!;
+    const onGas = steps.find((s) => s.label.includes('GuestBook.sign(8)'))!;
     const ok =
       r.activated &&
-      has(onDirect, 'Sponsored') &&
-      onFaucet.status === 'success' &&
-      onFaucet.fee?.paidBy === 'payer vault' &&
+      !!onBind &&
+      has(onBind, 'Sponsored') &&
+      onFirst.status === 'success' &&
+      onFirst.fee?.paidBy === 'payer vault' &&
       (pathA ? onGas.status === 'success' && onGas.fee?.paidBy === 'payer vault' : onGas.kind === 'admission-refusal') &&
       balAfter === balBefore + dripTotal;
     add({
       id: 'ON',
       title: 'Onboarding: new wallet -> redeem code -> drip -> activated -> gasless',
       expected: "isExist false -> true; gasless transactions; the wallet's balance stays equal to the drip",
-      observed: `activated ${activatedBefore} -> ${r.activated}; drip ${dripTotal} wei in ${r.drip.length} step(s); policy ${eventNames(onDirect).join(',')}; faucet-sponsored sign(7) ${onFaucet.status}; GasCode as payer: ${onGas.kind === 'admission-refusal' ? `refused at admission (${onGas.error?.slice(0, 60)})` : onGas.status}; balance ${balBefore} -> ${balAfter} wei`,
+      observed: `activated ${activatedBefore} -> ${r.activated}; drip ${dripTotal} wei in ${r.drip.length} step(s); policy ${onBind ? eventNames(onBind).join(',') : 'none'}; first transaction sign(7) paid by ${pathA ? 'GasCode' : 'FaucetSponsor'}: ${onFirst.status}; sign(8) with GasCode as payer: ${onGas.kind === 'admission-refusal' ? `refused at admission (${onGas.error?.slice(0, 60)})` : onGas.status}; balance ${balBefore} -> ${balAfter} wei`,
       verdict: ok ? 'pass' : 'fail',
       steps,
     });

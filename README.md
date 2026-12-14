@@ -6,6 +6,13 @@ not even activated on chain, redeems one and is gasless right away, with a hard 
 
 Track 1 (Custom willPay Policy Contract) of *Build Gasless on Pharos*, Pharos Atlantic Testnet (chain 688689).
 
+**Live on Atlantic.** [GasCodeSponsor](https://atlantic.pharosscan.xyz/address/0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca)
+(source verified) has its own vault, 45 PHRS locked by the organizers after their code review, and pays for real
+0x53 transactions. The headline run: a wallet that did not exist on chain redeemed a code, received 1 wei, and its
+[first transaction ever](https://atlantic.pharosscan.xyz/tx/0xd8d892c4d54b9f491409378581efea7742e9a206c77a5bac9b2a39eb6f948dcd)
+was paid by GasCode. It still holds exactly 1 wei. All 11 boundary cases, with fee attribution:
+[`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md).
+
 ```
  sponsor                       new user (0 PHRS, not activated)          Pharos Atlantic
  ───────                       ────────────────────────────────          ───────────────
@@ -76,7 +83,7 @@ npm run gascode -- redeem --code 7K3QM-XR9TD --as user1 --server http://127.0.0.
 npm run gascode -- send --as user1 --payer gascode --call sign:1             # preflight, then 0x53
 npm run gascode -- status                                                    # activation, vaults, water level
 npm run gascode -- report <txHash>                                           # who paid, from public data
-npm run gascode -- fund 20.05                                                # lock the vault (needs 20+ PHRS)
+npm run gascode -- fund 20.05                                                # fund your own deployment (needs 20+ PHRS)
 ```
 
 Codes, vouchers, the code pepper and generated wallet keys live in `data/` (gitignored). The CLI never
@@ -132,7 +139,7 @@ selector are not repeated: they come from the transaction and are part of the si
 | [`test/invariant/GasCodeInvariant.t.sol`](test/invariant/GasCodeInvariant.t.sol) | 3 invariants × 256 runs × 64 calls | Σ code spending = Σ accepted reservations and each code ≤ its budget and tx limit; one code ↔ one address; no acceptance with a replaced issuer or for a wrong sender |
 | `cli/**/*.test.ts` | 12 | 0x53 encoding against the official vector, voucher digest = Solidity, codes |
 | `npm run smoke` | 8 checks | anvil end-to-end without 0x53 |
-| `npm run gascode -- e2e` | 11 cases on Atlantic | see [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md) |
+| `npm run gascode -- e2e` | 11 cases on Atlantic | **11/11 passed** on 14 Dec 2026 with GasCode as payer, see [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md) |
 | `npm run gascode -- challenge` | 3 txs on ChallengeSponsor | Step 2 baseline: B control, C declined, A approved-then-reverted |
 
 ## Threat model and design limits
@@ -173,15 +180,19 @@ All hashes are in [`SUBMISSION_PROOF.md`](SUBMISSION_PROOF.md).
 
 ## Funding paths
 
-- **Path B (no 20 PHRS yet).** The policy runs on chain through direct `willPay` calls. Each one is sent as a
-  real 0x53 paid by the permissionless FaucetSponsor, so even the 1-wei onboarding wallet can run GasCode's
-  policy on chain with its own `msg.sender`. Fee attribution uses the FaucetSponsor and ordinary transactions;
-  the shared Step 2 rules (B control, C declined, A revert) are proven on the organizers' ChallengeSponsor. Requests naming GasCode as payer are refused at admission
-  (errcode 165 while the vault has no max gas price, 164 while it is below the water level), which `verify`
-  records: nobody is charged.
-- **Path A (vault funded).** Track 1 funding is requested from the organizers (code@pharos.xyz). Then
-  `npm run gascode -- fund <amount>`, then `verify` again: the same cases also run as
-  real 0x53 transactions with GasCode as the payer. No contract change.
+- **Path A (vault funded): the current state.** The organizers locked 45 PHRS for GasCodeSponsor
+  ([lock tx](https://atlantic.pharosscan.xyz/tx/0xd3183b2d9d7121d864bddfffe0cb82ddc14eaef713883150720525f04124420e));
+  at its 2 gwei cap the water level is 40 PHRS. `verify` sends accepted requests, an app revert and every kind of
+  policy refusal as real 0x53 transactions with GasCode as the payer. It also keeps the direct `willPay` calls,
+  because the node drops the events of a refused `willPay` in a 0x53: the direct call is what leaves a readable
+  `Rejected(reason)` on the explorer.
+- **Path B (no funding).** A fresh deployment has an empty vault, and requests naming it are refused at admission
+  (errcode 165 without a max gas price, 164 below the water level; nobody is charged). `verify` detects this and
+  runs the policy through direct `willPay` calls, each wrapped in a 0x53 paid by the permissionless FaucetSponsor.
+  Our own earlier Path B run is kept in [`evidence/verify-v2-path-b.json`](evidence/verify-v2-path-b.json).
+
+In both paths the shared Step 2 rules (B control, C declined, A revert) are proven on the organizers'
+ChallengeSponsor.
 
 ## Credits
 

@@ -54,14 +54,16 @@ policy on chain with the real `msg.sender` without spending committee quota or t
 Estimated cost: committee accounts A/B/C use only Faucet allowance except V-20 (A, ~0.0001 PHRS) and V-22
 (A, ~0.00003 PHRS if included). Deployer: S1-S3 ~0.0026 PHRS, V-11 ~0.00005, drips ≤ 0.001 PHRS.
 
-## 3. Path A (only after 20+ PHRS arrive for the water level)
+## 3. Path A (vault funded by the organizers)
 
 | # | Tx | From | Why |
 | --- | --- | --- | --- |
-| P-1 | `fundVault()` with 20.05 PHRS | deployer | lock above the 20 PHRS water level (M 1000 × G 20M × P 1 gwei) |
-| P-2 | `setVaultMaxGasPrice(1 gwei)` | deployer | P = base fee, the lowest usable value |
-| P-3 | re-run `verify` | as above | V-21 and V-27 now succeed with GasCode paying; CTRL, A1 and B1 add a real 0x53 through GasCode |
-| P-4 | `requestVaultWithdrawal`, then `claimVaultWithdrawal` 256 blocks later | deployer | return the PHRS after review, if the team asks |
+| P-1 | `setVaultMaxGasPrice(2 gwei)` | deployer | cap for the vault; water level 1000 × 20M × 2 gwei = 40 PHRS |
+| P-2 | `SponsorRegistry.lockFor(GasCodeSponsor)`, 45 PHRS | organizers | Track 1 funding, after their code review |
+| P-3 | one `GuestBook.sign(5)` with GasCode as payer | A | smoke test before the full run |
+| P-4 | re-run `verify`: V-21 and V-27 now succeed, and these are added as real 0x53 with GasCode as payer | A, B, C, user3 | B control; C with A's voucher and with a voucher for A's code; A with shout, value 1 wei, gasLimit 400k, expired epoch, revoked code, used-up tx limit, used-up budget; A `sign(0)` revert; user3's first two transactions |
+
+Each refusal costs its sender its own gas (A and C are pre-funded for this). user3 only sends after the preflight accepts.
 
 ## 4. Not planned
 
@@ -79,3 +81,9 @@ Estimated cost: committee accounts A/B/C use only Faucet allowance except V-20 (
   with demo wallet `user2` (`verify --user user2`). Two demo wallets used of three.
 - One additional diagnostic 0x53 from `user1` after the v1 run (not part of the suite, not repeated).
 - **Funding prep, 9 Dec 2026:** `setVaultMaxGasPrice(2 gwei)` on GasCodeSponsor v2 (tx `0x0143d172d7cda24b613a243d3a0184b67e725e1e6f4a1b50e00019db19216423`), so the organizers can `lockFor` it. Water level at 2 gwei: 40 PHRS.
+- **Path A, 14 Dec 2026:** P-1 to P-4 done. P-2 is tx `0xd3183b2d9d7121d864bddfffe0cb82ddc14eaef713883150720525f04124420e`
+  (block 34387810, 11 Dec), P-3 is `0x130e18df635bca75cbabe04b8502fb121f344816940613006745e9b1c842f0c0`. `verify --user user3`
+  passed 11/11 with GasCode as payer. All three demo wallets are used; no further onboarding runs are planned.
+- **Unplanned, 14 Dec 2026:** one failed contract creation (`0xfe89515870b5bb7da6e491a7a32b716b2c60235f2ce18687a36c2c72301d4909`,
+  status 0, nothing deployed) from the well-known public test address of private key 1. It was sent by mistake while
+  checking that `deploy` gives other people their own copy; such checks belong on anvil.

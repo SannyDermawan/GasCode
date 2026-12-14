@@ -99,7 +99,7 @@ async function main(): Promise<void> {
       execFileSync('forge', ['build'], { cwd: ROOT, stdio: 'inherit' });
       console.log('2/4 issuer key');
       if (!hasRole('issuer')) keygen({ _0: 'issuer' });
-      console.log('3/4 deploy (skipped if deployments/atlantic.json exists)');
+      console.log('3/4 deploy (skipped if deployments/atlantic.json is yours)');
       await deployCmd({});
       console.log('4/4 verify: every boundary case, onboarding of a brand-new wallet, SUBMISSION_PROOF.md');
       await verifyCmd(args);

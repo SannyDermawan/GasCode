@@ -7,7 +7,9 @@
   "txs": {
     "guestBook": "0x067f53e228ee7ae0a032bb971bcfa9d3fc36ff2af36b83e5960b151cb7132f40",
     "sponsor": "0x0467534ea550bdb90cf853e74c6e58981171623838b7b8a1eef4f89ec00c308a",
-    "allowSign": "0xbfa66e942f54df14cb37647fbefbf18f994835a2d426b3cc5ce5cb0f1f73a86d"
+    "allowSign": "0xbfa66e942f54df14cb37647fbefbf18f994835a2d426b3cc5ce5cb0f1f73a86d",
+    "vaultGasPriceCap": "0x0143d172d7cda24b613a243d3a0184b67e725e1e6f4a1b50e00019db19216423",
+    "organizerVaultLock": "0xd3183b2d9d7121d864bddfffe0cb82ddc14eaef713883150720525f04124420e"
   },
   "deployedAtBlock": "34262406"
 }

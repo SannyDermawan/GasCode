@@ -85,7 +85,7 @@ submit-ready by the end of 13 December.
 | Water level `1000 × 20,000,000 × P`, so 20 PHRS at P = 1 gwei; errcodes 164 (below water level) / 165 (gas price too high) | **165 verified** (9 Dec): a 0x53 naming our unfunded GasCode (max gas price 0) is refused at admission with `errcode 165 TX_SPONSOR_GASPRICE_TOO_HIGH`, no tx. Formula matches the spec. M = 1000 **unverified**. With base fee 1 gwei, P cannot go below 1 gwei, so **a self-funded GasCode vault needs >= 20 PHRS** |
 | Activation = account exists in state; 0x53 from an unknown account gets `errcode 80004` | **Verified** (ON case, 9 Dec): `errcode 80004 INVALID_ACCOUNT_ADDRESS`, no tx |
 | 0.001 PHRS activates an account | **Verified and improved: 1 wei activates** a brand-new account (ACT, 9 Dec) |
-| `willPay` caller is `msg.sender == tx.origin == sender` | Matches the spec. On-chain confirmation needs a funded GasCode vault (Path A) |
+| `willPay` caller is `msg.sender == tx.origin == sender` | Matches the spec. `msg.sender == ctx.sender` **confirmed on chain** (14 Dec): GasCode's `CallerNotSender` check passes in real 0x53 requests it pays for |
 | `eth_call` on Atlantic uses base fee 0 unless a legacy `gasPrice` is given | **unverified**; our preflight always passes `gasPrice` anyway |
 
 ## Differences from the PRD
@@ -126,7 +126,7 @@ Source: the organizers' Step 2 guide and starter kit
 | Deadline **Sat 19 Dec 2026, 23:59 UTC+8**; Track 1 funding requests by Wed 16 Dec | Planning date moved from 13 Dec |
 | `ChallengeSponsor` `0xfa21…431B` and `ReferenceApp` `0x8C8b…0983` (`run(n)`, `run(0)` reverts); A 0.02, B 0.01, C 0 budget | `npm run gascode -- challenge` proves B control, C declined and A approved-then-reverted on it |
 | Boundaries must be re-proven against ChallengeSponsor **or your own funded sponsor** | ChallengeSponsor baseline + GasCode's own policy cases (direct `willPay`) until GasCode is funded |
-| Track 1 sponsors can request vault funding (code@pharos.xyz, "Track 1 funding: <team>"), code reviewed first | This is Path A |
+| Track 1 sponsors can request vault funding (code@pharos.xyz, "Track 1 funding: <team>"), code reviewed first | This is Path A. Granted 11 Dec: 45 PHRS locked for GasCodeSponsor |
 | Policy rules: `willPay` must be deterministic (no `block.timestamp`/`number`/`blockhash`, no external calls) and should not write a shared slot (Atlantic runs sponsored txs in parallel, conflicts by slot) | **v1 broke both** (timestamp expiry and cooldown; global `totalReserved`). v2 uses an owner-set epoch, drops the cooldown and the global counter, and tests the write set with `vm.accesses`. v1 (`0xf67d…87fa`) is kept only as history in `deployments/atlantic-v1.json` and `evidence/verify-v1.json` |
 | The guide names the token `PROS`; the explorer and RPC still show `PHRS` | We keep `PHRS` in text; same token |
 | The pool runs `willPay` at admission only to infer read/write sets, never to reject | Matches what we saw: policy refusals are included with status 0 |

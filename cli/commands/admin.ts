@@ -37,7 +37,11 @@ export function keygen(args: Args): void {
 
 export async function deployCmd(args: Args): Promise<Deployment> {
   const existing = loadDeployment();
-  if (existing && !args.force) {
+  // The repo ships our own deployment. Someone else's keys cannot run it (wrong owner and issuer), so a
+  // different deployer gets a fresh copy instead.
+  const ours = !!existing && existing.owner.toLowerCase() === roleAccount('deployer').address.toLowerCase();
+  if (existing && !ours) console.log(`deployments/atlantic.json belongs to ${existing.owner}; deploying your own copy`);
+  if (existing && ours && !args.force) {
     console.log(`Already deployed: GasCodeSponsor ${existing.sponsor}, GuestBook ${existing.guestBook} (use --force to redeploy)`);
     return existing;
   }

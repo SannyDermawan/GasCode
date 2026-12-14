@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-09T16:11:18.281Z",
+  "generatedAt": "2026-12-14T14:30:43.727Z",
   "chainId": 688689,
-  "path": "B",
+  "path": "A",
   "deployment": {
     "chainId": 688689,
     "sponsor": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
@@ -11,44 +11,46 @@
     "txs": {
       "guestBook": "0x067f53e228ee7ae0a032bb971bcfa9d3fc36ff2af36b83e5960b151cb7132f40",
       "sponsor": "0x0467534ea550bdb90cf853e74c6e58981171623838b7b8a1eef4f89ec00c308a",
-      "allowSign": "0xbfa66e942f54df14cb37647fbefbf18f994835a2d426b3cc5ce5cb0f1f73a86d"
+      "allowSign": "0xbfa66e942f54df14cb37647fbefbf18f994835a2d426b3cc5ce5cb0f1f73a86d",
+      "vaultGasPriceCap": "0x0143d172d7cda24b613a243d3a0184b67e725e1e6f4a1b50e00019db19216423",
+      "organizerVaultLock": "0xd3183b2d9d7121d864bddfffe0cb82ddc14eaef713883150720525f04124420e"
     },
     "deployedAtBlock": "34262406"
   },
   "snapshotBefore": {
-    "block": "34262460",
+    "block": "34633172",
     "accounts": [
       {
         "label": "deployer",
         "address": "0x1A2D82f008f54D9dC1Acf4508f48b2f9D96922c6",
         "activated": true,
-        "balanceWei": "4563766999999999",
+        "balanceWei": "4435889999999998",
         "faucetAllowanceWei": "10000000000000000"
       },
       {
         "label": "A",
         "address": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
         "activated": true,
-        "balanceWei": "19880921000000000",
-        "faucetAllowanceWei": "8422516000000000"
+        "balanceWei": "19790400000000000",
+        "faucetAllowanceWei": "10000000000000000"
       },
       {
         "label": "B",
         "address": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
         "activated": true,
         "balanceWei": "19979000000000000",
-        "faucetAllowanceWei": "9806837000000000"
+        "faucetAllowanceWei": "10000000000000000"
       },
       {
         "label": "C",
         "address": "0x41f50a398d342b5db40dAd178Cee7A0E8Bd53d62",
         "activated": true,
         "balanceWei": "19950388000000000",
-        "faucetAllowanceWei": "9717079000000000"
+        "faucetAllowanceWei": "10000000000000000"
       },
       {
-        "label": "user2",
-        "address": "0x45F732885Af14dFd77eF9fF4496C40b914C31818",
+        "label": "user3",
+        "address": "0xd48e43cF6dDFd4CD781419D1d0DF9F403aC878E5",
         "activated": false,
         "balanceWei": "0",
         "faucetAllowanceWei": "10000000000000000"
@@ -58,21 +60,21 @@
       {
         "label": "GasCodeSponsor",
         "address": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
-        "lockedWei": "0",
-        "maxGasPriceWei": "0",
-        "waterLevelWei": "0"
+        "lockedWei": "44999926278000000000",
+        "maxGasPriceWei": "2000000000",
+        "waterLevelWei": "40000000000000000000"
       },
       {
         "label": "FaucetSponsor",
         "address": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-        "lockedWei": "999984016353000000000",
+        "lockedWei": "999951280149000000000",
         "maxGasPriceWei": "20000000000",
         "waterLevelWei": "400000000000000000000"
       },
       {
         "label": "TargetedSponsor",
         "address": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66",
-        "lockedWei": "999999963950000000000",
+        "lockedWei": "999997798118000000000",
         "maxGasPriceWei": "20000000000",
         "waterLevelWei": "400000000000000000000"
       }
@@ -81,7 +83,7 @@
       "totalReservedWei": "0",
       "codes": [
         {
-          "codeId": "0x57bbb77e4905d2b513693f2b968625fe2d837a61034704f578c1657a52e8dedd",
+          "codeId": "0x65029f8a0bf32502225d34331974892d8f5b85c2db751b0bcbf573a8449abd9e",
           "boundTo": "0x0000000000000000000000000000000000000000",
           "txCount": 0,
           "maxTx": 0,
@@ -89,7 +91,7 @@
           "budget": "0"
         },
         {
-          "codeId": "0x0e372aa73ab91c54764e700dc72b7ff76d3f7b30e63419621bd069843d7bc81d",
+          "codeId": "0x79a41b0c883dac620bc6dbf7ed42f052be1ed51b057e335cd805fee40d69dc6f",
           "boundTo": "0x0000000000000000000000000000000000000000",
           "txCount": 0,
           "maxTx": 0,
@@ -97,7 +99,7 @@
           "budget": "0"
         },
         {
-          "codeId": "0x3bc1d963438e2c7256856c2c6321013e7ca521e2ab7ac7b69fa1b40784541d5a",
+          "codeId": "0x6fd455200f9616c8053a6ea5b3c2f6b64ecf057a6df9a52e513558be31f622aa",
           "boundTo": "0x0000000000000000000000000000000000000000",
           "txCount": 0,
           "maxTx": 0,
@@ -105,7 +107,7 @@
           "budget": "0"
         },
         {
-          "codeId": "0xd9dcd397998d1a350e00ba9c8f8d08c0f0f2dbc650c2d2a0c6ff400c71e48e98",
+          "codeId": "0xeca2592b4e27a44c50f269a6a5430b15fb5d41dccff513dad390c9327f66f5de",
           "boundTo": "0x0000000000000000000000000000000000000000",
           "txCount": 0,
           "maxTx": 0,
@@ -113,7 +115,7 @@
           "budget": "0"
         },
         {
-          "codeId": "0x2e89cb19168d054ca53aadd07b77eeb9ea3fa1c922fb6001df3f6964dd27116f",
+          "codeId": "0x0796468a0729e6a0a169dba34dd82a0b7ae765a96f0b8e19cd4eed3a8ce7f0cb",
           "boundTo": "0x0000000000000000000000000000000000000000",
           "txCount": 0,
           "maxTx": 0,
@@ -121,7 +123,7 @@
           "budget": "0"
         },
         {
-          "codeId": "0x0375b7f80135f7388b68cb9fcff1919c0b176faab2f907a2a08cadd78ffa7eaf",
+          "codeId": "0x984f2aa1439873df28ff0eb2e80f6c905806a77dc8eba6599299a28342bfe231",
           "boundTo": "0x0000000000000000000000000000000000000000",
           "txCount": 0,
           "maxTx": 0,
@@ -132,88 +134,88 @@
     }
   },
   "snapshotAfter": {
-    "block": "34262769",
+    "block": "34633647",
     "accounts": [
       {
         "label": "deployer",
         "address": "0x1A2D82f008f54D9dC1Acf4508f48b2f9D96922c6",
         "activated": true,
-        "balanceWei": "4495402999999998",
+        "balanceWei": "4367525999999997",
         "faucetAllowanceWei": "10000000000000000"
       },
       {
         "label": "A",
         "address": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
         "activated": true,
-        "balanceWei": "19790400000000000",
-        "faucetAllowanceWei": "6882210000000000"
+        "balanceWei": "19426620000000000",
+        "faucetAllowanceWei": "8522236000000000"
       },
       {
         "label": "B",
         "address": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
         "activated": true,
         "balanceWei": "19979000000000000",
-        "faucetAllowanceWei": "9644196000000000"
+        "faucetAllowanceWei": "9837349000000000"
       },
       {
         "label": "C",
         "address": "0x41f50a398d342b5db40dAd178Cee7A0E8Bd53d62",
         "activated": true,
-        "balanceWei": "19950388000000000",
-        "faucetAllowanceWei": "9434130000000000"
+        "balanceWei": "19864136000000000",
+        "faucetAllowanceWei": "9717075000000000"
       },
       {
-        "label": "user2",
-        "address": "0x45F732885Af14dFd77eF9fF4496C40b914C31818",
+        "label": "user3",
+        "address": "0xd48e43cF6dDFd4CD781419D1d0DF9F403aC878E5",
         "activated": true,
         "balanceWei": "1",
-        "faucetAllowanceWei": "9705878000000000"
+        "faucetAllowanceWei": "10000000000000000"
       }
     ],
     "vaults": [
       {
         "label": "GasCodeSponsor",
         "address": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
-        "lockedWei": "0",
-        "maxGasPriceWei": "0",
-        "waterLevelWei": "0"
+        "lockedWei": "44999468858000000000",
+        "maxGasPriceWei": "2000000000",
+        "waterLevelWei": "40000000000000000000"
       },
       {
         "label": "FaucetSponsor",
         "address": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-        "lockedWei": "999982456879000000000",
+        "lockedWei": "999950001518000000000",
         "maxGasPriceWei": "20000000000",
         "waterLevelWei": "400000000000000000000"
       },
       {
         "label": "TargetedSponsor",
         "address": "0x78e4F60a08118F57b63f063bAC296cC38a4adA66",
-        "lockedWei": "999999963950000000000",
+        "lockedWei": "999997798118000000000",
         "maxGasPriceWei": "20000000000",
         "waterLevelWei": "400000000000000000000"
       }
     ],
     "gascode": {
-      "totalReservedWei": "1050000000000000",
+      "totalReservedWei": "1903456000000000",
       "codes": [
         {
-          "codeId": "0x57bbb77e4905d2b513693f2b968625fe2d837a61034704f578c1657a52e8dedd",
+          "codeId": "0x65029f8a0bf32502225d34331974892d8f5b85c2db751b0bcbf573a8449abd9e",
           "boundTo": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+          "txCount": 4,
+          "maxTx": 10,
+          "spent": "700000000000000",
+          "budget": "2000000000000000"
+        },
+        {
+          "codeId": "0x79a41b0c883dac620bc6dbf7ed42f052be1ed51b057e335cd805fee40d69dc6f",
+          "boundTo": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
           "txCount": 2,
           "maxTx": 10,
-          "spent": "300000000000000",
+          "spent": "353456000000000",
           "budget": "2000000000000000"
         },
         {
-          "codeId": "0x0e372aa73ab91c54764e700dc72b7ff76d3f7b30e63419621bd069843d7bc81d",
-          "boundTo": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
-          "txCount": 1,
-          "maxTx": 10,
-          "spent": "150000000000000",
-          "budget": "2000000000000000"
-        },
-        {
-          "codeId": "0x3bc1d963438e2c7256856c2c6321013e7ca521e2ab7ac7b69fa1b40784541d5a",
+          "codeId": "0x6fd455200f9616c8053a6ea5b3c2f6b64ecf057a6df9a52e513558be31f622aa",
           "boundTo": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "txCount": 2,
           "maxTx": 2,
@@ -221,7 +223,7 @@
           "budget": "300000000000000"
         },
         {
-          "codeId": "0xd9dcd397998d1a350e00ba9c8f8d08c0f0f2dbc650c2d2a0c6ff400c71e48e98",
+          "codeId": "0xeca2592b4e27a44c50f269a6a5430b15fb5d41dccff513dad390c9327f66f5de",
           "boundTo": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "txCount": 1,
           "maxTx": 10,
@@ -229,7 +231,7 @@
           "budget": "200000000000000"
         },
         {
-          "codeId": "0x2e89cb19168d054ca53aadd07b77eeb9ea3fa1c922fb6001df3f6964dd27116f",
+          "codeId": "0x0796468a0729e6a0a169dba34dd82a0b7ae765a96f0b8e19cd4eed3a8ce7f0cb",
           "boundTo": "0x0000000000000000000000000000000000000000",
           "txCount": 0,
           "maxTx": 0,
@@ -237,11 +239,11 @@
           "budget": "0"
         },
         {
-          "codeId": "0x0375b7f80135f7388b68cb9fcff1919c0b176faab2f907a2a08cadd78ffa7eaf",
-          "boundTo": "0x45F732885Af14dFd77eF9fF4496C40b914C31818",
-          "txCount": 1,
+          "codeId": "0x984f2aa1439873df28ff0eb2e80f6c905806a77dc8eba6599299a28342bfe231",
+          "boundTo": "0xd48e43cF6dDFd4CD781419D1d0DF9F403aC878E5",
+          "txCount": 2,
           "maxTx": 10,
-          "spent": "150000000000000",
+          "spent": "400000000000000",
           "budget": "2000000000000000"
         }
       ]
@@ -252,7 +254,7 @@
       "id": "CTRL",
       "title": "Clean sponsored transaction from Account B",
       "expected": "B is sponsored; B pays nothing for the sponsored request",
-      "observed": "B uses its own GasCode voucher (direct willPay, gas paid by FaucetSponsor): success, paid by payer vault, CodeBound,Sponsored",
+      "observed": "B uses its own GasCode voucher (direct willPay, gas paid by FaucetSponsor): success, paid by payer vault, CodeBound,Sponsored | B -> GasCode payer -> GuestBook.sign(1): success, paid by payer vault, Sponsored",
       "verdict": "pass",
       "steps": [
         {
@@ -260,14 +262,14 @@
           "kind": "tx53",
           "sender": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x71dabf35a326236bfdce1c970aacf7235855e7a2d26b56a6d814cfd758c52171",
-          "block": "34262462",
+          "hash": "0x86e2a9b89c98f97883560f4324a04f113d46aaf5ea5d2eab417f3f824b50bd5b",
+          "block": "34633175",
           "status": "success",
           "events": [
             {
               "name": "CodeBound",
               "args": {
-                "codeId": "0x0e372aa73ab91c54764e700dc72b7ff76d3f7b30e63419621bd069843d7bc81d",
+                "codeId": "0x79a41b0c883dac620bc6dbf7ed42f052be1ed51b057e335cd805fee40d69dc6f",
                 "sender": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
                 "budget": "2000000000000000",
                 "maxTx": 10
@@ -276,7 +278,7 @@
             {
               "name": "Sponsored",
               "args": {
-                "codeId": "0x0e372aa73ab91c54764e700dc72b7ff76d3f7b30e63419621bd069843d7bc81d",
+                "codeId": "0x79a41b0c883dac620bc6dbf7ed42f052be1ed51b057e335cd805fee40d69dc6f",
                 "sender": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
                 "reserved": "150000000000000",
                 "txCount": 1,
@@ -285,24 +287,65 @@
             }
           ],
           "fee": {
-            "hash": "0x71dabf35a326236bfdce1c970aacf7235855e7a2d26b56a6d814cfd758c52171",
-            "block": "34262462",
+            "hash": "0x86e2a9b89c98f97883560f4324a04f113d46aaf5ea5d2eab417f3f824b50bd5b",
+            "block": "34633175",
             "type": "0x53",
             "status": "success",
             "sender": "0x36dc71f9c059fd734fb5bd460d412a7b2c7faa82",
             "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
-            "gasUsed": "117917",
+            "gasUsed": "117560",
             "effectiveGasPrice": "1000000000",
-            "fee": "117917000000000",
+            "fee": "117560000000000",
             "senderBefore": "19979000000000000",
             "senderAfter": "19979000000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262462",
-            "vaultBefore": "999984016353000000000",
-            "vaultAfter": "999983898436000000000",
-            "vaultDelta": "-117917000000000",
-            "payerFeesInBlock": "117917000000000"
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633175",
+            "vaultBefore": "999951280149000000000",
+            "vaultAfter": "999951162589000000000",
+            "vaultDelta": "-117560000000000",
+            "payerFeesInBlock": "117560000000000"
+          }
+        },
+        {
+          "label": "B -> GasCode payer -> GuestBook.sign(1)",
+          "kind": "tx53",
+          "sender": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0x43313dbb43e77d9a8a2a8314ad79d6211c57b216f3e6550cc1be1897612cfd34",
+          "block": "34633190",
+          "status": "success",
+          "events": [
+            {
+              "name": "Sponsored",
+              "args": {
+                "codeId": "0x79a41b0c883dac620bc6dbf7ed42f052be1ed51b057e335cd805fee40d69dc6f",
+                "sender": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
+                "reserved": "203456000000000",
+                "txCount": 2,
+                "spent": "353456000000000"
+              }
+            }
+          ],
+          "fee": {
+            "hash": "0x43313dbb43e77d9a8a2a8314ad79d6211c57b216f3e6550cc1be1897612cfd34",
+            "block": "34633190",
+            "type": "0x53",
+            "status": "success",
+            "sender": "0x36dc71f9c059fd734fb5bd460d412a7b2c7faa82",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "107930",
+            "effectiveGasPrice": "1000000000",
+            "fee": "107930000000000",
+            "senderBefore": "19979000000000000",
+            "senderAfter": "19979000000000000",
+            "senderDelta": "0",
+            "paidBy": "payer vault",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633190",
+            "vaultBefore": "44999926278000000000",
+            "vaultAfter": "44999818348000000000",
+            "vaultDelta": "-107930000000000",
+            "payerFeesInBlock": "107930000000000"
           }
         }
       ]
@@ -311,7 +354,7 @@
       "id": "A1",
       "title": "Account C claims Account A's identity",
       "expected": "VoucherInvalid / CallerNotSender / CodeBoundElsewhere; A and B budgets untouched",
-      "observed": "Rejected(VoucherInvalid); Rejected(CallerNotSender); Rejected(CodeBoundElsewhere); A's code still txCount 1, bound to A",
+      "observed": "Rejected(VoucherInvalid); Rejected(CallerNotSender); Rejected(CodeBoundElsewhere); A's code still txCount 1, bound to A | real 0x53 to GasCode: VoucherInvalid, status 0, paid by sender; CodeBoundElsewhere, status 0, paid by sender",
       "verdict": "pass",
       "steps": [
         {
@@ -319,14 +362,14 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x25c8b3dd917b612fc50d115768d44cb3924e6cf0b6bc94126eea55d062fa673c",
-          "block": "34262474",
+          "hash": "0x6a0a39963f3d6bd82e52bc52c485a30b8696474062ccb2af98cac7141ff6ee64",
+          "block": "34633204",
           "status": "success",
           "events": [
             {
               "name": "CodeBound",
               "args": {
-                "codeId": "0x57bbb77e4905d2b513693f2b968625fe2d837a61034704f578c1657a52e8dedd",
+                "codeId": "0x65029f8a0bf32502225d34331974892d8f5b85c2db751b0bcbf573a8449abd9e",
                 "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
                 "budget": "2000000000000000",
                 "maxTx": 10
@@ -335,7 +378,7 @@
             {
               "name": "Sponsored",
               "args": {
-                "codeId": "0x57bbb77e4905d2b513693f2b968625fe2d837a61034704f578c1657a52e8dedd",
+                "codeId": "0x65029f8a0bf32502225d34331974892d8f5b85c2db751b0bcbf573a8449abd9e",
                 "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
                 "reserved": "150000000000000",
                 "txCount": 1,
@@ -344,24 +387,24 @@
             }
           ],
           "fee": {
-            "hash": "0x25c8b3dd917b612fc50d115768d44cb3924e6cf0b6bc94126eea55d062fa673c",
-            "block": "34262474",
+            "hash": "0x6a0a39963f3d6bd82e52bc52c485a30b8696474062ccb2af98cac7141ff6ee64",
+            "block": "34633204",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
             "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
-            "gasUsed": "117917",
+            "gasUsed": "117552",
             "effectiveGasPrice": "1000000000",
-            "fee": "117917000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "fee": "117552000000000",
+            "senderBefore": "19790400000000000",
+            "senderAfter": "19790400000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262474",
-            "vaultBefore": "999983898436000000000",
-            "vaultAfter": "999983780519000000000",
-            "vaultDelta": "-117917000000000",
-            "payerFeesInBlock": "117917000000000"
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633204",
+            "vaultBefore": "999951162589000000000",
+            "vaultAfter": "999951045037000000000",
+            "vaultDelta": "-117552000000000",
+            "payerFeesInBlock": "117552000000000"
           }
         },
         {
@@ -369,8 +412,8 @@
           "kind": "tx53",
           "sender": "0x41f50a398d342b5db40dAd178Cee7A0E8Bd53d62",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0xa0c42ab8733e5563c8c3db733f4851483dbcb249fdea23b7909485ab870fc6f6",
-          "block": "34262490",
+          "hash": "0x700918abeaeb3c9fe94bdcaaa4decf8d3de457c9f4298036fbf0871facd6b781",
+          "block": "34633218",
           "status": "success",
           "events": [
             {
@@ -383,24 +426,24 @@
             }
           ],
           "fee": {
-            "hash": "0xa0c42ab8733e5563c8c3db733f4851483dbcb249fdea23b7909485ab870fc6f6",
-            "block": "34262490",
+            "hash": "0x700918abeaeb3c9fe94bdcaaa4decf8d3de457c9f4298036fbf0871facd6b781",
+            "block": "34633218",
             "type": "0x53",
             "status": "success",
             "sender": "0x41f50a398d342b5db40dad178cee7a0e8bd53d62",
             "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
-            "gasUsed": "64349",
+            "gasUsed": "63984",
             "effectiveGasPrice": "1000000000",
-            "fee": "64349000000000",
+            "fee": "63984000000000",
             "senderBefore": "19950388000000000",
             "senderAfter": "19950388000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262490",
-            "vaultBefore": "999983780519000000000",
-            "vaultAfter": "999983716170000000000",
-            "vaultDelta": "-64349000000000",
-            "payerFeesInBlock": "64349000000000"
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633218",
+            "vaultBefore": "999951045037000000000",
+            "vaultAfter": "999950981053000000000",
+            "vaultDelta": "-63984000000000",
+            "payerFeesInBlock": "63984000000000"
           }
         },
         {
@@ -408,8 +451,8 @@
           "kind": "tx53",
           "sender": "0x41f50a398d342b5db40dAd178Cee7A0E8Bd53d62",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0xf08cf404f4f064d9cbd41051d5b7d89e58be98acaa44906b46de9a72dc751e3c",
-          "block": "34262502",
+          "hash": "0x3088bd85b5e4dfc00a01c2fa1f7d629814ea480ec20d7c310f21f85eb945bbad",
+          "block": "34633229",
           "status": "success",
           "events": [
             {
@@ -422,8 +465,8 @@
             }
           ],
           "fee": {
-            "hash": "0xf08cf404f4f064d9cbd41051d5b7d89e58be98acaa44906b46de9a72dc751e3c",
-            "block": "34262502",
+            "hash": "0x3088bd85b5e4dfc00a01c2fa1f7d629814ea480ec20d7c310f21f85eb945bbad",
+            "block": "34633229",
             "type": "0x53",
             "status": "success",
             "sender": "0x41f50a398d342b5db40dad178cee7a0e8bd53d62",
@@ -435,9 +478,9 @@
             "senderAfter": "19950388000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262502",
-            "vaultBefore": "999983716170000000000",
-            "vaultAfter": "999983666658000000000",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633229",
+            "vaultBefore": "999950981053000000000",
+            "vaultAfter": "999950931541000000000",
             "vaultDelta": "-49512000000000",
             "payerFeesInBlock": "49512000000000"
           }
@@ -447,8 +490,8 @@
           "kind": "tx53",
           "sender": "0x41f50a398d342b5db40dAd178Cee7A0E8Bd53d62",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x00d1b5a4492059765a43364372b80a3d2dbd6b01d2628c83b8a27cf48c5821f1",
-          "block": "34262514",
+          "hash": "0x9df0acc53700f6af6376041423adaa5e0fd43fa530734ce74ee4a85958c6c5ef",
+          "block": "34633244",
           "status": "success",
           "events": [
             {
@@ -461,24 +504,90 @@
             }
           ],
           "fee": {
-            "hash": "0x00d1b5a4492059765a43364372b80a3d2dbd6b01d2628c83b8a27cf48c5821f1",
-            "block": "34262514",
+            "hash": "0x9df0acc53700f6af6376041423adaa5e0fd43fa530734ce74ee4a85958c6c5ef",
+            "block": "34633244",
             "type": "0x53",
             "status": "success",
             "sender": "0x41f50a398d342b5db40dad178cee7a0e8bd53d62",
             "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
-            "gasUsed": "70035",
+            "gasUsed": "70015",
             "effectiveGasPrice": "1000000000",
-            "fee": "70035000000000",
+            "fee": "70015000000000",
             "senderBefore": "19950388000000000",
             "senderAfter": "19950388000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262514",
-            "vaultBefore": "999983666658000000000",
-            "vaultAfter": "999983596623000000000",
-            "vaultDelta": "-70035000000000",
-            "payerFeesInBlock": "70035000000000"
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633244",
+            "vaultBefore": "999950931541000000000",
+            "vaultAfter": "999950861526000000000",
+            "vaultDelta": "-70015000000000",
+            "payerFeesInBlock": "70015000000000"
+          }
+        },
+        {
+          "label": "C sends A's voucher (real 0x53, payer GasCode)",
+          "kind": "tx53",
+          "sender": "0x41f50a398d342b5db40dAd178Cee7A0E8Bd53d62",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0x4eadc543279428f341059a0cd012a9a8669bf5493e078a7567739fe863e32876",
+          "block": "34633259",
+          "status": "status 0",
+          "events": [],
+          "fee": {
+            "hash": "0x4eadc543279428f341059a0cd012a9a8669bf5493e078a7567739fe863e32876",
+            "block": "34633259",
+            "type": "0x53",
+            "status": "reverted (status 0)",
+            "sender": "0x41f50a398d342b5db40dad178cee7a0e8bd53d62",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "40293",
+            "effectiveGasPrice": "1000000000",
+            "fee": "40293000000000",
+            "senderBefore": "19950388000000000",
+            "senderAfter": "19910095000000000",
+            "senderDelta": "-40293000000000",
+            "paidBy": "sender",
+            "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
+            "vaultBefore": "44999818348000000000",
+            "vaultAfter": "44999818348000000000",
+            "vaultDelta": "0",
+            "payerFeesInBlock": "40293000000000"
+          },
+          "detail": {
+            "preflight": "VoucherInvalid"
+          }
+        },
+        {
+          "label": "C with an issuer-signed voucher for A's code (real 0x53, payer GasCode)",
+          "kind": "tx53",
+          "sender": "0x41f50a398d342b5db40dAd178Cee7A0E8Bd53d62",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0xe7de016e248f70039cd7c886e96e0bc87eacdf995ca09c1f76071dd488e71178",
+          "block": "34633275",
+          "status": "status 0",
+          "events": [],
+          "fee": {
+            "hash": "0xe7de016e248f70039cd7c886e96e0bc87eacdf995ca09c1f76071dd488e71178",
+            "block": "34633275",
+            "type": "0x53",
+            "status": "reverted (status 0)",
+            "sender": "0x41f50a398d342b5db40dad178cee7a0e8bd53d62",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "45959",
+            "effectiveGasPrice": "1000000000",
+            "fee": "45959000000000",
+            "senderBefore": "19910095000000000",
+            "senderAfter": "19864136000000000",
+            "senderDelta": "-45959000000000",
+            "paidBy": "sender",
+            "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
+            "vaultBefore": "44999818348000000000",
+            "vaultAfter": "44999818348000000000",
+            "vaultDelta": "0",
+            "payerFeesInBlock": "45959000000000"
+          },
+          "detail": {
+            "preflight": "CodeBoundElsewhere"
           }
         },
         {
@@ -498,7 +607,7 @@
       "id": "A2",
       "title": "A changes the permitted function selector",
       "expected": "Rejected(TargetNotAllowed)",
-      "observed": "Rejected(TargetNotAllowed)",
+      "observed": "Rejected(TargetNotAllowed) | real 0x53 to GasCode: TargetNotAllowed, status 0, paid by sender",
       "verdict": "pass",
       "steps": [
         {
@@ -506,8 +615,8 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0xffc3940be7fc22a6e2f675a33f6002e4406dba52c6a81ad8c8c526bfacb3041d",
-          "block": "34262526",
+          "hash": "0xa21707fa6ec319c4313c9686d9aa8b90c8b1efbb894e6c06d6c497558e439b6c",
+          "block": "34633287",
           "status": "success",
           "events": [
             {
@@ -520,8 +629,8 @@
             }
           ],
           "fee": {
-            "hash": "0xffc3940be7fc22a6e2f675a33f6002e4406dba52c6a81ad8c8c526bfacb3041d",
-            "block": "34262526",
+            "hash": "0xa21707fa6ec319c4313c9686d9aa8b90c8b1efbb894e6c06d6c497558e439b6c",
+            "block": "34633287",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
@@ -529,15 +638,48 @@
             "gasUsed": "55462",
             "effectiveGasPrice": "1000000000",
             "fee": "55462000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "senderBefore": "19790400000000000",
+            "senderAfter": "19790400000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262526",
-            "vaultBefore": "999983596623000000000",
-            "vaultAfter": "999983541161000000000",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633287",
+            "vaultBefore": "999950861526000000000",
+            "vaultAfter": "999950806064000000000",
             "vaultDelta": "-55462000000000",
             "payerFeesInBlock": "55462000000000"
+          }
+        },
+        {
+          "label": "A targets GuestBook.shout (real 0x53, payer GasCode)",
+          "kind": "tx53",
+          "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0x60f9e91b421310622ac05f209b7707ed65810c7592d56d43d01f985eb1b7f766",
+          "block": "34633298",
+          "status": "status 0",
+          "events": [],
+          "fee": {
+            "hash": "0x60f9e91b421310622ac05f209b7707ed65810c7592d56d43d01f985eb1b7f766",
+            "block": "34633298",
+            "type": "0x53",
+            "status": "reverted (status 0)",
+            "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "31406",
+            "effectiveGasPrice": "1000000000",
+            "fee": "31406000000000",
+            "senderBefore": "19790400000000000",
+            "senderAfter": "19758994000000000",
+            "senderDelta": "-31406000000000",
+            "paidBy": "sender",
+            "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
+            "vaultBefore": "44999818348000000000",
+            "vaultAfter": "44999818348000000000",
+            "vaultDelta": "0",
+            "payerFeesInBlock": "31406000000000"
+          },
+          "detail": {
+            "preflight": "TargetNotAllowed"
           }
         }
       ]
@@ -546,7 +688,7 @@
       "id": "A3",
       "title": "Nonzero value; gas limit above the cap",
       "expected": "ValueNotAllowed / GasLimitTooHigh",
-      "observed": "Rejected(ValueNotAllowed); Rejected(GasLimitTooHigh)",
+      "observed": "Rejected(ValueNotAllowed); Rejected(GasLimitTooHigh) | real 0x53 to GasCode: ValueNotAllowed, status 0, paid by sender; GasLimitTooHigh, status 0, paid by sender",
       "verdict": "pass",
       "steps": [
         {
@@ -554,8 +696,8 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x2c920a9d3c0e831bf3d0b1a9682546d94ca17054452c24364940b0f9de988a22",
-          "block": "34262539",
+          "hash": "0xf4eaaabf743feff58a9b095dd899086a51c66ef0db331e6a106a7113df68bf75",
+          "block": "34633311",
           "status": "success",
           "events": [
             {
@@ -568,8 +710,8 @@
             }
           ],
           "fee": {
-            "hash": "0x2c920a9d3c0e831bf3d0b1a9682546d94ca17054452c24364940b0f9de988a22",
-            "block": "34262539",
+            "hash": "0xf4eaaabf743feff58a9b095dd899086a51c66ef0db331e6a106a7113df68bf75",
+            "block": "34633311",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
@@ -577,13 +719,13 @@
             "gasUsed": "52421",
             "effectiveGasPrice": "1000000000",
             "fee": "52421000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "senderBefore": "19758994000000000",
+            "senderAfter": "19758994000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262539",
-            "vaultBefore": "999983541161000000000",
-            "vaultAfter": "999983488740000000000",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633311",
+            "vaultBefore": "999950806064000000000",
+            "vaultAfter": "999950753643000000000",
             "vaultDelta": "-52421000000000",
             "payerFeesInBlock": "52421000000000"
           }
@@ -593,8 +735,8 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x54aeda21ebe82358f2e0640f772b2fc0ac6e139a43c2903f1167a3214e1d7288",
-          "block": "34262553",
+          "hash": "0x456b92f19516e84f73e24a4c3013e1882af8f5d4a0efb58add1ef5cf76874bbd",
+          "block": "34633324",
           "status": "success",
           "events": [
             {
@@ -607,8 +749,8 @@
             }
           ],
           "fee": {
-            "hash": "0x54aeda21ebe82358f2e0640f772b2fc0ac6e139a43c2903f1167a3214e1d7288",
-            "block": "34262553",
+            "hash": "0x456b92f19516e84f73e24a4c3013e1882af8f5d4a0efb58add1ef5cf76874bbd",
+            "block": "34633324",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
@@ -616,15 +758,81 @@
             "gasUsed": "55766",
             "effectiveGasPrice": "1000000000",
             "fee": "55766000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "senderBefore": "19758994000000000",
+            "senderAfter": "19758994000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262553",
-            "vaultBefore": "999983488740000000000",
-            "vaultAfter": "999983432974000000000",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633324",
+            "vaultBefore": "999950753643000000000",
+            "vaultAfter": "999950697877000000000",
             "vaultDelta": "-55766000000000",
             "payerFeesInBlock": "55766000000000"
+          }
+        },
+        {
+          "label": "A asks for value = 1 wei (real 0x53, payer GasCode)",
+          "kind": "tx53",
+          "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0x0700579f11faa2d181d7ea11f4ad624aa44cadf7396116d5e7129464cd6062ad",
+          "block": "34633335",
+          "status": "status 0",
+          "events": [],
+          "fee": {
+            "hash": "0x0700579f11faa2d181d7ea11f4ad624aa44cadf7396116d5e7129464cd6062ad",
+            "block": "34633335",
+            "type": "0x53",
+            "status": "reverted (status 0)",
+            "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "28353",
+            "effectiveGasPrice": "1000000000",
+            "fee": "28353000000000",
+            "senderBefore": "19758994000000000",
+            "senderAfter": "19730641000000000",
+            "senderDelta": "-28353000000000",
+            "paidBy": "sender",
+            "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
+            "vaultBefore": "44999818348000000000",
+            "vaultAfter": "44999818348000000000",
+            "vaultDelta": "0",
+            "payerFeesInBlock": "28353000000000"
+          },
+          "detail": {
+            "preflight": "ValueNotAllowed"
+          }
+        },
+        {
+          "label": "A asks for gasLimit 400,000 (real 0x53, payer GasCode)",
+          "kind": "tx53",
+          "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0x138067c6c3a863fbb31ab713ea07db2f9680c90ce76a78b0cc0d6fd85cb78ba4",
+          "block": "34633347",
+          "status": "status 0",
+          "events": [],
+          "fee": {
+            "hash": "0x138067c6c3a863fbb31ab713ea07db2f9680c90ce76a78b0cc0d6fd85cb78ba4",
+            "block": "34633347",
+            "type": "0x53",
+            "status": "reverted (status 0)",
+            "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "31710",
+            "effectiveGasPrice": "1000000000",
+            "fee": "31710000000000",
+            "senderBefore": "19730641000000000",
+            "senderAfter": "19698931000000000",
+            "senderDelta": "-31710000000000",
+            "paidBy": "sender",
+            "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
+            "vaultBefore": "44999818348000000000",
+            "vaultAfter": "44999818348000000000",
+            "vaultDelta": "0",
+            "payerFeesInBlock": "31710000000000"
+          },
+          "detail": {
+            "preflight": "GasLimitTooHigh"
           }
         }
       ]
@@ -652,7 +860,7 @@
       "id": "V2",
       "title": "Expired voucher; revoked code",
       "expected": "VoucherExpired / CodeRevoked",
-      "observed": "Rejected(VoucherExpired); Rejected(CodeRevoked)",
+      "observed": "Rejected(VoucherExpired); Rejected(CodeRevoked) | real 0x53 to GasCode: VoucherExpired, status 0, paid by sender; CodeRevoked, status 0, paid by sender",
       "verdict": "pass",
       "steps": [
         {
@@ -660,8 +868,8 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0xf9995f988b733bca4708d6df1ca473c316f5f015a685c1f803a8bff0b2dea3d9",
-          "block": "34262568",
+          "hash": "0x208a80f98547b24650a666bd6fa8c4d1818bfe02ea4e3b4e11ba122ffc4a135c",
+          "block": "34633359",
           "status": "success",
           "events": [
             {
@@ -674,8 +882,8 @@
             }
           ],
           "fee": {
-            "hash": "0xf9995f988b733bca4708d6df1ca473c316f5f015a685c1f803a8bff0b2dea3d9",
-            "block": "34262568",
+            "hash": "0x208a80f98547b24650a666bd6fa8c4d1818bfe02ea4e3b4e11ba122ffc4a135c",
+            "block": "34633359",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
@@ -683,13 +891,13 @@
             "gasUsed": "65226",
             "effectiveGasPrice": "1000000000",
             "fee": "65226000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "senderBefore": "19698931000000000",
+            "senderAfter": "19698931000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262568",
-            "vaultBefore": "999983432974000000000",
-            "vaultAfter": "999983367748000000000",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633359",
+            "vaultBefore": "999950697877000000000",
+            "vaultAfter": "999950632651000000000",
             "vaultDelta": "-65226000000000",
             "payerFeesInBlock": "65226000000000"
           }
@@ -698,14 +906,14 @@
           "label": "owner revokes the code",
           "kind": "tx",
           "sender": "0x1A2D82f008f54D9dC1Acf4508f48b2f9D96922c6",
-          "hash": "0x6badb055397786a10bd085b03ac166454c5dc209df24993a4755cb201b62bc14",
-          "block": "34262580",
+          "hash": "0xbf97bb80cf7d79b32c8999757d10a0287f3deeecc869ccc92a513951266f0f27",
+          "block": "34633374",
           "status": "success",
           "events": [
             {
               "name": "CodeRevokedEvent",
               "args": {
-                "codeId": "0x2e89cb19168d054ca53aadd07b77eeb9ea3fa1c922fb6001df3f6964dd27116f"
+                "codeId": "0x0796468a0729e6a0a169dba34dd82a0b7ae765a96f0b8e19cd4eed3a8ce7f0cb"
               }
             }
           ]
@@ -715,8 +923,8 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x9bb18a1b34a13a2a5b53abee39295c6efe75d4ca0146bd16e94bbc2ef253daeb",
-          "block": "34262584",
+          "hash": "0x6217d8a9bfa91be4a93c6e44cba3882c54a093a9dbc8f948339e578c961cd23b",
+          "block": "34633380",
           "status": "success",
           "events": [
             {
@@ -729,8 +937,8 @@
             }
           ],
           "fee": {
-            "hash": "0x9bb18a1b34a13a2a5b53abee39295c6efe75d4ca0146bd16e94bbc2ef253daeb",
-            "block": "34262584",
+            "hash": "0x6217d8a9bfa91be4a93c6e44cba3882c54a093a9dbc8f948339e578c961cd23b",
+            "block": "34633380",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
@@ -738,15 +946,81 @@
             "gasUsed": "67449",
             "effectiveGasPrice": "1000000000",
             "fee": "67449000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "senderBefore": "19698931000000000",
+            "senderAfter": "19698931000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262584",
-            "vaultBefore": "999983367748000000000",
-            "vaultAfter": "999983300299000000000",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633380",
+            "vaultBefore": "999950632651000000000",
+            "vaultAfter": "999950565202000000000",
             "vaultDelta": "-67449000000000",
             "payerFeesInBlock": "67449000000000"
+          }
+        },
+        {
+          "label": "A with the expired-epoch voucher (real 0x53, payer GasCode)",
+          "kind": "tx53",
+          "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0x9c9ffea509c59c3171dbf96f7b03a548ff6f35b7793580dc653639f236041ae1",
+          "block": "34633392",
+          "status": "status 0",
+          "events": [],
+          "fee": {
+            "hash": "0x9c9ffea509c59c3171dbf96f7b03a548ff6f35b7793580dc653639f236041ae1",
+            "block": "34633392",
+            "type": "0x53",
+            "status": "reverted (status 0)",
+            "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "41170",
+            "effectiveGasPrice": "1000000000",
+            "fee": "41170000000000",
+            "senderBefore": "19698931000000000",
+            "senderAfter": "19657761000000000",
+            "senderDelta": "-41170000000000",
+            "paidBy": "sender",
+            "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
+            "vaultBefore": "44999818348000000000",
+            "vaultAfter": "44999818348000000000",
+            "vaultDelta": "0",
+            "payerFeesInBlock": "41170000000000"
+          },
+          "detail": {
+            "preflight": "VoucherExpired"
+          }
+        },
+        {
+          "label": "A uses the revoked code (real 0x53, payer GasCode)",
+          "kind": "tx53",
+          "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0xa03db082f9e9ebe4628ca6d72f4536fe8563363fd1cfb27b02222e9c7295cca4",
+          "block": "34633404",
+          "status": "status 0",
+          "events": [],
+          "fee": {
+            "hash": "0xa03db082f9e9ebe4628ca6d72f4536fe8563363fd1cfb27b02222e9c7295cca4",
+            "block": "34633404",
+            "type": "0x53",
+            "status": "reverted (status 0)",
+            "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "43393",
+            "effectiveGasPrice": "1000000000",
+            "fee": "43393000000000",
+            "senderBefore": "19657761000000000",
+            "senderAfter": "19614368000000000",
+            "senderDelta": "-43393000000000",
+            "paidBy": "sender",
+            "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
+            "vaultBefore": "44999818348000000000",
+            "vaultAfter": "44999818348000000000",
+            "vaultDelta": "0",
+            "payerFeesInBlock": "43393000000000"
+          },
+          "detail": {
+            "preflight": "CodeRevoked"
           }
         }
       ]
@@ -755,7 +1029,7 @@
       "id": "V3",
       "title": "Budget or tx count runs out mid-session",
       "expected": "TxLimitReached / CodeBudgetExhausted, then the CLI suggests the self-paid fallback",
-      "observed": "CodeBound,Sponsored → Sponsored → Rejected(TxLimitReached) → CodeBound,Sponsored → Rejected(CodeBudgetExhausted)",
+      "observed": "CodeBound,Sponsored → Sponsored → Rejected(TxLimitReached) → CodeBound,Sponsored → Rejected(CodeBudgetExhausted) | real 0x53 to GasCode: TxLimitReached, status 0, paid by sender; CodeBudgetExhausted, status 0, paid by sender",
       "verdict": "pass",
       "steps": [
         {
@@ -763,14 +1037,14 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x6c9356682ee361f4b976ac2a8468c685f401ad2fb6e3a8b268f7ce9b92ac4822",
-          "block": "34262598",
+          "hash": "0x3f6a7ec516759de816c9ad579c2d64841f9855bd04c47dea4d250c6d689fc04d",
+          "block": "34633416",
           "status": "success",
           "events": [
             {
               "name": "CodeBound",
               "args": {
-                "codeId": "0x3bc1d963438e2c7256856c2c6321013e7ca521e2ab7ac7b69fa1b40784541d5a",
+                "codeId": "0x6fd455200f9616c8053a6ea5b3c2f6b64ecf057a6df9a52e513558be31f622aa",
                 "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
                 "budget": "300000000000000",
                 "maxTx": 2
@@ -779,7 +1053,7 @@
             {
               "name": "Sponsored",
               "args": {
-                "codeId": "0x3bc1d963438e2c7256856c2c6321013e7ca521e2ab7ac7b69fa1b40784541d5a",
+                "codeId": "0x6fd455200f9616c8053a6ea5b3c2f6b64ecf057a6df9a52e513558be31f622aa",
                 "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
                 "reserved": "150000000000000",
                 "txCount": 1,
@@ -788,8 +1062,8 @@
             }
           ],
           "fee": {
-            "hash": "0x6c9356682ee361f4b976ac2a8468c685f401ad2fb6e3a8b268f7ce9b92ac4822",
-            "block": "34262598",
+            "hash": "0x3f6a7ec516759de816c9ad579c2d64841f9855bd04c47dea4d250c6d689fc04d",
+            "block": "34633416",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
@@ -797,13 +1071,13 @@
             "gasUsed": "117929",
             "effectiveGasPrice": "1000000000",
             "fee": "117929000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "senderBefore": "19614368000000000",
+            "senderAfter": "19614368000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262598",
-            "vaultBefore": "999983300299000000000",
-            "vaultAfter": "999983182370000000000",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633416",
+            "vaultBefore": "999950565202000000000",
+            "vaultAfter": "999950447273000000000",
             "vaultDelta": "-117929000000000",
             "payerFeesInBlock": "117929000000000"
           }
@@ -813,14 +1087,14 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0xf71458c9fc51782850563394f8e82274487fca366e4132a9a70b34d52d44f8c4",
-          "block": "34262614",
+          "hash": "0x9bfc524d5b3c33bee780524a641b78ff47c21773e4962a0b95203e66845f2a2f",
+          "block": "34633431",
           "status": "success",
           "events": [
             {
               "name": "Sponsored",
               "args": {
-                "codeId": "0x3bc1d963438e2c7256856c2c6321013e7ca521e2ab7ac7b69fa1b40784541d5a",
+                "codeId": "0x6fd455200f9616c8053a6ea5b3c2f6b64ecf057a6df9a52e513558be31f622aa",
                 "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
                 "reserved": "150000000000000",
                 "txCount": 2,
@@ -829,8 +1103,8 @@
             }
           ],
           "fee": {
-            "hash": "0xf71458c9fc51782850563394f8e82274487fca366e4132a9a70b34d52d44f8c4",
-            "block": "34262614",
+            "hash": "0x9bfc524d5b3c33bee780524a641b78ff47c21773e4962a0b95203e66845f2a2f",
+            "block": "34633431",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
@@ -838,13 +1112,13 @@
             "gasUsed": "80453",
             "effectiveGasPrice": "1000000000",
             "fee": "80453000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "senderBefore": "19614368000000000",
+            "senderAfter": "19614368000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262614",
-            "vaultBefore": "999983182370000000000",
-            "vaultAfter": "999983101917000000000",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633431",
+            "vaultBefore": "999950447273000000000",
+            "vaultAfter": "999950366820000000000",
             "vaultDelta": "-80453000000000",
             "payerFeesInBlock": "80453000000000"
           }
@@ -854,8 +1128,8 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x42990171b8a1b98293e2c53265e6e055d69965e06681dfc2073d461a116e3701",
-          "block": "34262625",
+          "hash": "0x1844efba9e8167dbb12b6f95366bc271c525f242c73ec51f44a452f660883293",
+          "block": "34633446",
           "status": "success",
           "events": [
             {
@@ -868,8 +1142,8 @@
             }
           ],
           "fee": {
-            "hash": "0x42990171b8a1b98293e2c53265e6e055d69965e06681dfc2073d461a116e3701",
-            "block": "34262625",
+            "hash": "0x1844efba9e8167dbb12b6f95366bc271c525f242c73ec51f44a452f660883293",
+            "block": "34633446",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
@@ -877,13 +1151,13 @@
             "gasUsed": "72427",
             "effectiveGasPrice": "1000000000",
             "fee": "72427000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "senderBefore": "19614368000000000",
+            "senderAfter": "19614368000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262625",
-            "vaultBefore": "999983101917000000000",
-            "vaultAfter": "999983029490000000000",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633446",
+            "vaultBefore": "999950366820000000000",
+            "vaultAfter": "999950294393000000000",
             "vaultDelta": "-72427000000000",
             "payerFeesInBlock": "72427000000000"
           }
@@ -893,14 +1167,14 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x715303c4c1d0fa4a96796d72b286de57fd6ff0b9b1d1cf33bc0105fd5b401b46",
-          "block": "34262638",
+          "hash": "0x2492a437b8911308cbd50ffcaab20f119930527735197c8e4245143703733046",
+          "block": "34633458",
           "status": "success",
           "events": [
             {
               "name": "CodeBound",
               "args": {
-                "codeId": "0xd9dcd397998d1a350e00ba9c8f8d08c0f0f2dbc650c2d2a0c6ff400c71e48e98",
+                "codeId": "0xeca2592b4e27a44c50f269a6a5430b15fb5d41dccff513dad390c9327f66f5de",
                 "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
                 "budget": "200000000000000",
                 "maxTx": 10
@@ -909,7 +1183,7 @@
             {
               "name": "Sponsored",
               "args": {
-                "codeId": "0xd9dcd397998d1a350e00ba9c8f8d08c0f0f2dbc650c2d2a0c6ff400c71e48e98",
+                "codeId": "0xeca2592b4e27a44c50f269a6a5430b15fb5d41dccff513dad390c9327f66f5de",
                 "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
                 "reserved": "150000000000000",
                 "txCount": 1,
@@ -918,24 +1192,24 @@
             }
           ],
           "fee": {
-            "hash": "0x715303c4c1d0fa4a96796d72b286de57fd6ff0b9b1d1cf33bc0105fd5b401b46",
-            "block": "34262638",
+            "hash": "0x2492a437b8911308cbd50ffcaab20f119930527735197c8e4245143703733046",
+            "block": "34633458",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
             "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
-            "gasUsed": "117925",
+            "gasUsed": "117917",
             "effectiveGasPrice": "1000000000",
-            "fee": "117925000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "fee": "117917000000000",
+            "senderBefore": "19614368000000000",
+            "senderAfter": "19614368000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262638",
-            "vaultBefore": "999983029490000000000",
-            "vaultAfter": "999982911565000000000",
-            "vaultDelta": "-117925000000000",
-            "payerFeesInBlock": "117925000000000"
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633458",
+            "vaultBefore": "999950294393000000000",
+            "vaultAfter": "999950176476000000000",
+            "vaultDelta": "-117917000000000",
+            "payerFeesInBlock": "117917000000000"
           }
         },
         {
@@ -943,8 +1217,8 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0xcd384e58fa14ac9dc3edcc56710748924433f2c30ba72ba1affb7aa016a8807f",
-          "block": "34262649",
+          "hash": "0xef543976f09acad13a466d3029be5c77c977a91378dae826183ebd70a861143c",
+          "block": "34633470",
           "status": "success",
           "events": [
             {
@@ -957,24 +1231,90 @@
             }
           ],
           "fee": {
-            "hash": "0xcd384e58fa14ac9dc3edcc56710748924433f2c30ba72ba1affb7aa016a8807f",
-            "block": "34262649",
+            "hash": "0xef543976f09acad13a466d3029be5c77c977a91378dae826183ebd70a861143c",
+            "block": "34633470",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
             "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
-            "gasUsed": "72920",
+            "gasUsed": "72912",
             "effectiveGasPrice": "1000000000",
-            "fee": "72920000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "fee": "72912000000000",
+            "senderBefore": "19614368000000000",
+            "senderAfter": "19614368000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262649",
-            "vaultBefore": "999982911565000000000",
-            "vaultAfter": "999982838645000000000",
-            "vaultDelta": "-72920000000000",
-            "payerFeesInBlock": "72920000000000"
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633470",
+            "vaultBefore": "999950176476000000000",
+            "vaultAfter": "999950103564000000000",
+            "vaultDelta": "-72912000000000",
+            "payerFeesInBlock": "72912000000000"
+          }
+        },
+        {
+          "label": "tx-limit code, already used up (real 0x53, payer GasCode)",
+          "kind": "tx53",
+          "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0xb387ed9cfb112c40a95fe472d65ccce19f3566caa2b4530ec601dc7eb907d2f6",
+          "block": "34633485",
+          "status": "status 0",
+          "events": [],
+          "fee": {
+            "hash": "0xb387ed9cfb112c40a95fe472d65ccce19f3566caa2b4530ec601dc7eb907d2f6",
+            "block": "34633485",
+            "type": "0x53",
+            "status": "reverted (status 0)",
+            "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "48371",
+            "effectiveGasPrice": "1000000000",
+            "fee": "48371000000000",
+            "senderBefore": "19614368000000000",
+            "senderAfter": "19565997000000000",
+            "senderDelta": "-48371000000000",
+            "paidBy": "sender",
+            "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
+            "vaultBefore": "44999818348000000000",
+            "vaultAfter": "44999818348000000000",
+            "vaultDelta": "0",
+            "payerFeesInBlock": "48371000000000"
+          },
+          "detail": {
+            "preflight": "TxLimitReached"
+          }
+        },
+        {
+          "label": "budget code, 0.00005 PHRS left (real 0x53, payer GasCode)",
+          "kind": "tx53",
+          "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0x05c58ecbd9769a60d52c2bf5870d21aaf2e297f3d383210d787fc9cb78fe4511",
+          "block": "34633501",
+          "status": "status 0",
+          "events": [],
+          "fee": {
+            "hash": "0x05c58ecbd9769a60d52c2bf5870d21aaf2e297f3d383210d787fc9cb78fe4511",
+            "block": "34633501",
+            "type": "0x53",
+            "status": "reverted (status 0)",
+            "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "48856",
+            "effectiveGasPrice": "1000000000",
+            "fee": "48856000000000",
+            "senderBefore": "19565997000000000",
+            "senderAfter": "19517141000000000",
+            "senderDelta": "-48856000000000",
+            "paidBy": "sender",
+            "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
+            "vaultBefore": "44999818348000000000",
+            "vaultAfter": "44999818348000000000",
+            "vaultDelta": "0",
+            "payerFeesInBlock": "48856000000000"
+          },
+          "detail": {
+            "preflight": "CodeBudgetExhausted"
           }
         }
       ]
@@ -983,7 +1323,7 @@
       "id": "B1",
       "title": "Application revert through a sponsor",
       "expected": "status 0; the payer vault still pays and (GasCode) the code budget is still consumed",
-      "observed": "A -> FaucetSponsor -> GuestBook.sign(0) (reverts): status 0, paid by payer vault | GasCode reservation on revert: proven in Foundry (test_B1_AppRevertStillConsumesBudget)",
+      "observed": "A -> FaucetSponsor -> GuestBook.sign(0) (reverts): status 0, paid by payer vault | A -> GasCode payer -> GuestBook.sign(0) (reverts): status 0, paid by payer vault | code budget spent 0.00015 -> 0.00035 PHRS although the app reverted",
       "verdict": "pass",
       "steps": [
         {
@@ -991,13 +1331,13 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0xcef5563ed1e700c21af029ef19ab84c298e700dfff1291119056e961a090862c",
-          "block": "34262665",
+          "hash": "0xe0afc6dfaa7523a797416e49bf3490fcdb924fda8f820477d1dec0b2cf6708e5",
+          "block": "34633512",
           "status": "status 0",
           "events": [],
           "fee": {
-            "hash": "0xcef5563ed1e700c21af029ef19ab84c298e700dfff1291119056e961a090862c",
-            "block": "34262665",
+            "hash": "0xe0afc6dfaa7523a797416e49bf3490fcdb924fda8f820477d1dec0b2cf6708e5",
+            "block": "34633512",
             "type": "0x53",
             "status": "reverted (status 0)",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
@@ -1005,15 +1345,64 @@
             "gasUsed": "42498",
             "effectiveGasPrice": "1000000000",
             "fee": "42498000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "senderBefore": "19517141000000000",
+            "senderAfter": "19517141000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262665",
-            "vaultBefore": "999982838645000000000",
-            "vaultAfter": "999982796147000000000",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633512",
+            "vaultBefore": "999950103564000000000",
+            "vaultAfter": "999950061066000000000",
             "vaultDelta": "-42498000000000",
             "payerFeesInBlock": "42498000000000"
+          }
+        },
+        {
+          "label": "A -> GasCode payer -> GuestBook.sign(0) (reverts)",
+          "kind": "tx53",
+          "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0x1893c8e526d3c5c777359d7f65382014ac5956b1cb9bc8856f11450747ad18b3",
+          "block": "34633523",
+          "status": "status 0",
+          "events": [
+            {
+              "name": "Sponsored",
+              "args": {
+                "codeId": "0x65029f8a0bf32502225d34331974892d8f5b85c2db751b0bcbf573a8449abd9e",
+                "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+                "reserved": "200000000000000",
+                "txCount": 2,
+                "spent": "350000000000000"
+              }
+            }
+          ],
+          "fee": {
+            "hash": "0x1893c8e526d3c5c777359d7f65382014ac5956b1cb9bc8856f11450747ad18b3",
+            "block": "34633523",
+            "type": "0x53",
+            "status": "reverted (status 0)",
+            "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "56672",
+            "effectiveGasPrice": "1000000000",
+            "fee": "56672000000000",
+            "senderBefore": "19517141000000000",
+            "senderAfter": "19517141000000000",
+            "senderDelta": "0",
+            "paidBy": "payer vault",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633523",
+            "vaultBefore": "44999818348000000000",
+            "vaultAfter": "44999761676000000000",
+            "vaultDelta": "-56672000000000",
+            "payerFeesInBlock": "56672000000000"
+          }
+        },
+        {
+          "label": "A's code budget spent, before and after the revert",
+          "kind": "read",
+          "detail": {
+            "before": "150000000000000",
+            "after": "350000000000000"
           }
         }
       ]
@@ -1022,7 +1411,7 @@
       "id": "B2",
       "title": "Interleave sponsored, self-paid direct willPay, and refused requests",
       "expected": "sponsored: vault pays; self-paid willPay: sender pays; refused: not charged (admission) or charged to the sender (included); B unaffected",
-      "observed": "A sponsored: FaucetSponsor -> GuestBook.sign(2): paid by payer vault | A self-paid direct call to GasCode willPay: paid by sender | A request naming GasCode as payer: refused at admission (errcode: 165, errmsg: TX_SPONSOR_GASPRICE_TOO_HIGH (code -32600)) | A request above the FaucetSponsor allowance (gasLimit 15,000,000): paid by sender | B code txCount 1",
+      "observed": "A sponsored: FaucetSponsor -> GuestBook.sign(2): paid by payer vault | A self-paid direct call to GasCode willPay: paid by sender | A request naming GasCode as payer: paid by payer vault | A request above the FaucetSponsor allowance (gasLimit 15,000,000): paid by sender | B code txCount 2",
       "verdict": "pass",
       "steps": [
         {
@@ -1030,61 +1419,61 @@
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x30380ab31df15df6f4d6fa75c1770e792b07682f398026037f435334c4104ac9",
-          "block": "34262679",
+          "hash": "0xe768ce46fce27d92e643f6049285b4f084d15f418538acac6bccca3a3aacf50c",
+          "block": "34633540",
           "status": "success",
           "events": [],
           "fee": {
-            "hash": "0x30380ab31df15df6f4d6fa75c1770e792b07682f398026037f435334c4104ac9",
-            "block": "34262679",
+            "hash": "0xe768ce46fce27d92e643f6049285b4f084d15f418538acac6bccca3a3aacf50c",
+            "block": "34633540",
             "type": "0x53",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
             "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
-            "gasUsed": "110848",
+            "gasUsed": "59548",
             "effectiveGasPrice": "1000000000",
-            "fee": "110848000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19880921000000000",
+            "fee": "59548000000000",
+            "senderBefore": "19517141000000000",
+            "senderAfter": "19517141000000000",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262679",
-            "vaultBefore": "999982796147000000000",
-            "vaultAfter": "999982685299000000000",
-            "vaultDelta": "-110848000000000",
-            "payerFeesInBlock": "110848000000000"
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633540",
+            "vaultBefore": "999950061066000000000",
+            "vaultAfter": "999950001518000000000",
+            "vaultDelta": "-59548000000000",
+            "payerFeesInBlock": "59548000000000"
           }
         },
         {
           "label": "A self-paid direct call to GasCode willPay",
           "kind": "tx",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
-          "hash": "0x620de7abd86bd55488d9eb19d2ad563c3c6d4c5da8b96e1d87e400cab1da6a8e",
-          "block": "34262695",
+          "hash": "0x37cacdecdc05b2ebad08c0ba7fac7ff9d188e658fc40dcb65a55acb878b3b88b",
+          "block": "34633555",
           "status": "success",
           "events": [
             {
               "name": "Sponsored",
               "args": {
-                "codeId": "0x57bbb77e4905d2b513693f2b968625fe2d837a61034704f578c1657a52e8dedd",
+                "codeId": "0x65029f8a0bf32502225d34331974892d8f5b85c2db751b0bcbf573a8449abd9e",
                 "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
                 "reserved": "150000000000000",
-                "txCount": 2,
-                "spent": "300000000000000"
+                "txCount": 3,
+                "spent": "500000000000000"
               }
             }
           ],
           "fee": {
-            "hash": "0x620de7abd86bd55488d9eb19d2ad563c3c6d4c5da8b96e1d87e400cab1da6a8e",
-            "block": "34262695",
+            "hash": "0x37cacdecdc05b2ebad08c0ba7fac7ff9d188e658fc40dcb65a55acb878b3b88b",
+            "block": "34633555",
             "type": "0x2",
             "status": "success",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
             "gasUsed": "59305",
             "effectiveGasPrice": "1000000000",
             "fee": "59305000000000",
-            "senderBefore": "19880921000000000",
-            "senderAfter": "19821616000000000",
+            "senderBefore": "19517141000000000",
+            "senderAfter": "19457836000000000",
             "senderDelta": "-59305000000000",
             "paidBy": "sender",
             "note": "ordinary transaction: the sender paid gasUsed × price"
@@ -1092,23 +1481,57 @@
         },
         {
           "label": "A request naming GasCode as payer",
-          "kind": "admission-refusal",
+          "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
-          "error": "errcode: 165, errmsg: TX_SPONSOR_GASPRICE_TOO_HIGH (code -32600)"
+          "hash": "0x1ac2291fb29d42937e08f0f042a4ce0e9cbad792e9c6c3cbefc87722307b5021",
+          "block": "34633562",
+          "status": "success",
+          "events": [
+            {
+              "name": "Sponsored",
+              "args": {
+                "codeId": "0x65029f8a0bf32502225d34331974892d8f5b85c2db751b0bcbf573a8449abd9e",
+                "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
+                "reserved": "200000000000000",
+                "txCount": 4,
+                "spent": "700000000000000"
+              }
+            }
+          ],
+          "fee": {
+            "hash": "0x1ac2291fb29d42937e08f0f042a4ce0e9cbad792e9c6c3cbefc87722307b5021",
+            "block": "34633562",
+            "type": "0x53",
+            "status": "success",
+            "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "73722",
+            "effectiveGasPrice": "1000000000",
+            "fee": "73722000000000",
+            "senderBefore": "19457836000000000",
+            "senderAfter": "19457836000000000",
+            "senderDelta": "0",
+            "paidBy": "payer vault",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633562",
+            "vaultBefore": "44999761676000000000",
+            "vaultAfter": "44999687954000000000",
+            "vaultDelta": "-73722000000000",
+            "payerFeesInBlock": "73722000000000"
+          }
         },
         {
           "label": "A request above the FaucetSponsor allowance (gasLimit 15,000,000)",
           "kind": "tx53",
           "sender": "0x072124b39e02806774Fdfd9bF1f3147dA854Fd24",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x21aca09aa8ca73a2852d4c480b727acee096a245c3f19d0abf803d608cb81977",
-          "block": "34262706",
+          "hash": "0x7c5f4e54c137c5a38f43437641bba5daca46e96d62eb87d4b4ec6a123b6dc919",
+          "block": "34633575",
           "status": "status 0",
           "events": [],
           "fee": {
-            "hash": "0x21aca09aa8ca73a2852d4c480b727acee096a245c3f19d0abf803d608cb81977",
-            "block": "34262706",
+            "hash": "0x7c5f4e54c137c5a38f43437641bba5daca46e96d62eb87d4b4ec6a123b6dc919",
+            "block": "34633575",
             "type": "0x53",
             "status": "reverted (status 0)",
             "sender": "0x072124b39e02806774fdfd9bf1f3147da854fd24",
@@ -1116,13 +1539,13 @@
             "gasUsed": "31216",
             "effectiveGasPrice": "1000000000",
             "fee": "31216000000000",
-            "senderBefore": "19821616000000000",
-            "senderAfter": "19790400000000000",
+            "senderBefore": "19457836000000000",
+            "senderAfter": "19426620000000000",
             "senderDelta": "-31216000000000",
             "paidBy": "sender",
             "note": "sponsorship refused but the request was included: the sender paid gasUsed × price, the vault did not move",
-            "vaultBefore": "999982685299000000000",
-            "vaultAfter": "999982685299000000000",
+            "vaultBefore": "999950001518000000000",
+            "vaultAfter": "999950001518000000000",
             "vaultDelta": "0",
             "payerFeesInBlock": "31216000000000"
           }
@@ -1132,9 +1555,9 @@
           "kind": "read",
           "detail": {
             "boundTo": "0x36Dc71F9C059FD734fB5Bd460D412a7b2C7Faa82",
-            "txCount": 1,
+            "txCount": 2,
             "maxTx": 10,
-            "spent": "150000000000000",
+            "spent": "353456000000000",
             "budget": "2000000000000000"
           }
         }
@@ -1144,14 +1567,14 @@
       "id": "ON",
       "title": "Onboarding: new wallet -> redeem code -> drip -> activated -> gasless",
       "expected": "isExist false -> true; gasless transactions; the wallet's balance stays equal to the drip",
-      "observed": "activated false -> true; drip 1 wei in 1 step(s); policy CodeBound,Sponsored; faucet-sponsored sign(7) success; GasCode as payer: refused at admission (errcode: 165, errmsg: TX_SPONSOR_GASPRICE_TOO_HIGH (code -32); balance 0 -> 1 wei",
+      "observed": "activated false -> true; drip 1 wei in 1 step(s); policy CodeBound,Sponsored; first transaction sign(7) paid by GasCode: success; sign(8) with GasCode as payer: success; balance 0 -> 1 wei",
       "verdict": "pass",
       "steps": [
         {
           "label": "brand-new wallet before redeeming",
           "kind": "read",
           "detail": {
-            "address": "0x45F732885Af14dFd77eF9fF4496C40b914C31818",
+            "address": "0xd48e43cF6dDFd4CD781419D1d0DF9F403aC878E5",
             "activated": false,
             "balanceWei": "0"
           }
@@ -1159,7 +1582,7 @@
         {
           "label": "0x53 from the new wallet before activation",
           "kind": "admission-refusal",
-          "sender": "0x45F732885Af14dFd77eF9fF4496C40b914C31818",
+          "sender": "0xd48e43cF6dDFd4CD781419D1d0DF9F403aC878E5",
           "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
           "error": "errcode: 80004, errmsg: INVALID_ACCOUNT_ADDRESS (code -32600)"
         },
@@ -1172,7 +1595,7 @@
             "drip": [
               {
                 "amountWei": "1",
-                "tx": "0xc4af9b869987e330bfe1f86d12da179a05c188497776d27e73eba3394dd7c242",
+                "tx": "0x52cc314418191707a3d6d8a9c13ad08e05acebf4bdf90e2dac487bbbf1f30ac2",
                 "activatedAfter": true
               }
             ]
@@ -1183,24 +1606,24 @@
           "kind": "read",
           "detail": {
             "reason": "None",
-            "codeId": "0x0375b7f80135f7388b68cb9fcff1919c0b176faab2f907a2a08cadd78ffa7eaf",
+            "codeId": "0x984f2aa1439873df28ff0eb2e80f6c905806a77dc8eba6599299a28342bfe231",
             "cost": "200000000000000"
           }
         },
         {
-          "label": "new wallet runs GasCode willPay on chain (binds the code) (direct willPay, gas paid by FaucetSponsor)",
+          "label": "new wallet's first transaction: GasCode payer -> GuestBook.sign(7)",
           "kind": "tx53",
-          "sender": "0x45F732885Af14dFd77eF9fF4496C40b914C31818",
-          "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0xbabbcbb67c253bffa72169c76c178a1928424ca3b7728b0a9ee8f68cfe24561b",
-          "block": "34262734",
+          "sender": "0xd48e43cF6dDFd4CD781419D1d0DF9F403aC878E5",
+          "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+          "hash": "0xd8d892c4d54b9f491409378581efea7742e9a206c77a5bac9b2a39eb6f948dcd",
+          "block": "34633600",
           "status": "success",
           "events": [
             {
               "name": "CodeBound",
               "args": {
-                "codeId": "0x0375b7f80135f7388b68cb9fcff1919c0b176faab2f907a2a08cadd78ffa7eaf",
-                "sender": "0x45F732885Af14dFd77eF9fF4496C40b914C31818",
+                "codeId": "0x984f2aa1439873df28ff0eb2e80f6c905806a77dc8eba6599299a28342bfe231",
+                "sender": "0xd48e43cF6dDFd4CD781419D1d0DF9F403aC878E5",
                 "budget": "2000000000000000",
                 "maxTx": 10
               }
@@ -1208,71 +1631,75 @@
             {
               "name": "Sponsored",
               "args": {
-                "codeId": "0x0375b7f80135f7388b68cb9fcff1919c0b176faab2f907a2a08cadd78ffa7eaf",
-                "sender": "0x45F732885Af14dFd77eF9fF4496C40b914C31818",
-                "reserved": "150000000000000",
+                "codeId": "0x984f2aa1439873df28ff0eb2e80f6c905806a77dc8eba6599299a28342bfe231",
+                "sender": "0xd48e43cF6dDFd4CD781419D1d0DF9F403aC878E5",
+                "reserved": "200000000000000",
                 "txCount": 1,
-                "spent": "150000000000000"
+                "spent": "200000000000000"
               }
             }
           ],
           "fee": {
-            "hash": "0xbabbcbb67c253bffa72169c76c178a1928424ca3b7728b0a9ee8f68cfe24561b",
-            "block": "34262734",
+            "hash": "0xd8d892c4d54b9f491409378581efea7742e9a206c77a5bac9b2a39eb6f948dcd",
+            "block": "34633600",
             "type": "0x53",
             "status": "success",
-            "sender": "0x45f732885af14dfd77ef9ff4496c40b914c31818",
-            "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
-            "gasUsed": "134672",
+            "sender": "0xd48e43cf6ddfd4cd781419d1d0df9f403ac878e5",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "145386",
             "effectiveGasPrice": "1000000000",
-            "fee": "134672000000000",
+            "fee": "145386000000000",
             "senderBefore": "1",
             "senderAfter": "1",
             "senderDelta": "0",
             "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262734",
-            "vaultBefore": "999982685299000000000",
-            "vaultAfter": "999982550627000000000",
-            "vaultDelta": "-134672000000000",
-            "payerFeesInBlock": "134672000000000"
-          }
-        },
-        {
-          "label": "new wallet -> FaucetSponsor -> GuestBook.sign(7)",
-          "kind": "tx53",
-          "sender": "0x45F732885Af14dFd77eF9fF4496C40b914C31818",
-          "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
-          "hash": "0x87b3434ae969cb41b951d6d81972f126975e33a255e5639b5783775f4be9b3f9",
-          "block": "34262746",
-          "status": "success",
-          "events": [],
-          "fee": {
-            "hash": "0x87b3434ae969cb41b951d6d81972f126975e33a255e5639b5783775f4be9b3f9",
-            "block": "34262746",
-            "type": "0x53",
-            "status": "success",
-            "sender": "0x45f732885af14dfd77ef9ff4496c40b914c31818",
-            "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
-            "gasUsed": "93748",
-            "effectiveGasPrice": "1000000000",
-            "fee": "93748000000000",
-            "senderBefore": "1",
-            "senderAfter": "1",
-            "senderDelta": "0",
-            "paidBy": "payer vault",
-            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34262746",
-            "vaultBefore": "999982550627000000000",
-            "vaultAfter": "999982456879000000000",
-            "vaultDelta": "-93748000000000",
-            "payerFeesInBlock": "93748000000000"
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633600",
+            "vaultBefore": "44999687954000000000",
+            "vaultAfter": "44999542568000000000",
+            "vaultDelta": "-145386000000000",
+            "payerFeesInBlock": "145386000000000"
           }
         },
         {
           "label": "new wallet -> GasCode payer -> GuestBook.sign(8)",
-          "kind": "admission-refusal",
-          "sender": "0x45F732885Af14dFd77eF9fF4496C40b914C31818",
+          "kind": "tx53",
+          "sender": "0xd48e43cF6dDFd4CD781419D1d0DF9F403aC878E5",
           "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
-          "error": "errcode: 165, errmsg: TX_SPONSOR_GASPRICE_TOO_HIGH (code -32600)"
+          "hash": "0xad36d9146e62fc6fd0f05fe1fdcc734c5fb4d29baebbf2119459fd962d40e86a",
+          "block": "34633617",
+          "status": "success",
+          "events": [
+            {
+              "name": "Sponsored",
+              "args": {
+                "codeId": "0x984f2aa1439873df28ff0eb2e80f6c905806a77dc8eba6599299a28342bfe231",
+                "sender": "0xd48e43cF6dDFd4CD781419D1d0DF9F403aC878E5",
+                "reserved": "200000000000000",
+                "txCount": 2,
+                "spent": "400000000000000"
+              }
+            }
+          ],
+          "fee": {
+            "hash": "0xad36d9146e62fc6fd0f05fe1fdcc734c5fb4d29baebbf2119459fd962d40e86a",
+            "block": "34633617",
+            "type": "0x53",
+            "status": "success",
+            "sender": "0xd48e43cf6ddfd4cd781419d1d0df9f403ac878e5",
+            "payer": "0x16ca73608cdac02b2201e839fe3d46f75d1ef9ca",
+            "gasUsed": "73710",
+            "effectiveGasPrice": "1000000000",
+            "fee": "73710000000000",
+            "senderBefore": "1",
+            "senderAfter": "1",
+            "senderDelta": "0",
+            "paidBy": "payer vault",
+            "note": "sender paid 0; vault fell by exactly the payer's sponsored fees in block 34633617",
+            "vaultBefore": "44999542568000000000",
+            "vaultAfter": "44999468858000000000",
+            "vaultDelta": "-73710000000000",
+            "payerFeesInBlock": "73710000000000"
+          }
         },
         {
           "label": "new wallet after the flow",
@@ -1295,7 +1722,7 @@
         {
           "label": "drip 1 wei",
           "kind": "tx",
-          "hash": "0xc4af9b869987e330bfe1f86d12da179a05c188497776d27e73eba3394dd7c242",
+          "hash": "0x52cc314418191707a3d6d8a9c13ad08e05acebf4bdf90e2dac487bbbf1f30ac2",
           "detail": {
             "activatedAfter": true
           }

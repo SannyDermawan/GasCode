@@ -303,7 +303,8 @@ export async function feeReport(hash: Hex, value = 0n): Promise<FeeReport> {
   const sender = receipt.from;
   const [before, after] = [await balanceAt(sender, n - 1n), await balanceAt(sender, n)];
   const senderDelta = after - before;
-  const txValue = value || BigInt(tx.value ?? '0x0');
+  // A failed transaction (declined or reverted) moves no value, only gas.
+  const txValue = receipt.status === '0x1' ? value || BigInt(tx.value ?? '0x0') : 0n;
   const payer = tx.payer ?? receipt.payer;
   const r: FeeReport = {
     hash,
